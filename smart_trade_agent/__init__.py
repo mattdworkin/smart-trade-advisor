@@ -1,2 +1,0 @@
-"""Smart Trade Agent package."""
-
