@@ -1,51 +1,5 @@
-# Python
+.venv/
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Virtual Environment
-venv/
-env/
-ENV/
-
-# Local secrets
+*.pyc
+*.db
 .env
-.env.*
-!.env.example
-
-# Logs
-logs/
-*.log
-
-# Data
-data/historical/
-data/cache/
-*.csv
-*.json
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# OS specific
-.DS_Store
-Thumbs.db 

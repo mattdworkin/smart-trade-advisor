@@ -1,0 +1,26 @@
+# PreRun on Render — for the production deploy (SPEC §9).
+# Deploy steps when Matthew is ready (nothing here is live yet):
+#   1. Create the web service from this repo (Blueprint or manual).
+#   2. Set DATABASE_URL to the Neon Postgres connection string
+#      (pooled endpoint, sslmode=require) in the Render dashboard.
+#   3. Run migrations once:  python -m app.migrate
+#      (and, for a fresh database, seed history: python -m app.seed
+#       — the seed reads the historical CSVs, so for production prefer
+#       restoring the nightly ledger export instead; see SPEC §9.)
+#   4. Schedule the refresh as a separate Cron Job service:
+#        python -m app.refresh            (weekdays ~8:50am ET)
+#        python -m app.refresh --price-only  (weekdays after close)
+# The web process itself makes zero external calls at startup and serves
+# an empty state if the database is unreachable — it cannot exit-3 the
+# way the old app did.
+services:
+  - type: web
+    name: prerun
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false # set to the Neon connection string in the dashboard
+      - key: PRODUCT_NAME
+        value: PreRun

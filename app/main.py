@@ -1,0 +1,292 @@
+"""PreRun web app — three server-rendered views over the ledger.
+
+Boot contract (SPEC §9, written after the old app's exit-3 deaths):
+this module makes ZERO external calls at import or startup — no database
+connection, no migrations, no fetches. The database is touched lazily,
+per request, and if the store is missing or empty the pages render an
+empty state instead of crashing. All external work lives in the refresh
+job (app/refresh.py), which this process never imports.
+"""
+
+from datetime import date, datetime
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy import select
+
+from . import config, criteria, db
+
+BASE = Path(__file__).resolve().parent
+
+app = FastAPI(title=config.PRODUCT_NAME)
+app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+templates = Jinja2Templates(directory=BASE / "templates")
+
+
+# ------------------------------------------------------------ formatting --
+
+def fmt_price(v):
+    return "—" if v is None else f"${v:,.2f}"
+
+
+def fmt_pct(v):
+    return "—" if v is None else f"{v * 100:+.1f}%"
+
+
+def fmt_x(v):
+    return "—" if v is None else f"{v:.2f}x"
+
+
+def fmt_money(v):
+    """Dollars -> $1.23B / $617.0M / $47.2M."""
+    if v is None:
+        return "—"
+    a = abs(v)
+    if a >= 1e9:
+        return f"${v / 1e9:,.2f}B"
+    if a >= 1e6:
+        return f"${v / 1e6:,.1f}M"
+    return f"${v:,.0f}"
+
+
+def fmt_date(iso):
+    if not iso:
+        return "—"
+    try:
+        return datetime.strptime(iso[:10], "%Y-%m-%d").strftime("%b %d, %Y")
+    except ValueError:
+        return iso
+
+
+def days_between(a, b):
+    try:
+        d1 = date.fromisoformat(a[:10])
+        d2 = date.fromisoformat(b[:10])
+        return (d2 - d1).days
+    except (ValueError, TypeError):
+        return None
+
+
+for _name, _fn in {
+    "price": fmt_price,
+    "pct": fmt_pct,
+    "x": fmt_x,
+    "money": fmt_money,
+    "datefmt": fmt_date,
+}.items():
+    templates.env.filters[_name] = _fn
+
+
+# ------------------------------------------------------------------ data --
+
+def _latest_run(s):
+    row = s.execute(
+        select(db.screen_runs)
+        .where(db.screen_runs.c.status.in_(("success", "partial")))
+        .order_by(db.screen_runs.c.run_date.desc(),
+                  db.screen_runs.c.started_at.desc())
+        .limit(1)
+    ).mappings().first()
+    return dict(row) if row else None
+
+
+def _entries(s, status=None):
+    q = select(db.ledger_entries)
+    if status:
+        q = q.where(db.ledger_entries.c.status == status)
+    q = q.order_by(db.ledger_entries.c.ticker)
+    return [dict(r) for r in s.execute(q).mappings().all()]
+
+
+def _base_context(request, latest_run, n_ever):
+    is_seed = bool(latest_run and latest_run["run_id"].startswith("seed-"))
+    return {
+        "request": request,
+        "product_name": config.PRODUCT_NAME,
+        "tagline": config.PRODUCT_TAGLINE,
+        "criteria_version": criteria.CRITERIA_VERSION,
+        "latest_run": latest_run,
+        "is_seed": is_seed,
+        "n_ever": n_ever,
+    }
+
+
+def _criterion_checks(e):
+    """(label, flag value, current value, current ok?) per criterion."""
+    def band(v, lo, hi):
+        return None if v is None else (lo <= v <= hi)
+
+    rows = [
+        ("Price", fmt_price(e["first_flagged_price"]),
+         fmt_price(e["current_price"]), None),
+        ("P/S (TTM)", fmt_x(e["flag_ps"]), fmt_x(e["cur_ps"]),
+         None if e["cur_ps"] is None else e["cur_ps"] < criteria.PS_MAX),
+        ("Net cash", fmt_money(e["flag_net_cash"]),
+         fmt_money(e["cur_net_cash"]),
+         None if e["cur_net_cash"] is None else e["cur_net_cash"] > 0),
+        ("Revenue growth", fmt_pct(e["flag_rev_growth"]),
+         fmt_pct(e["cur_rev_growth"]),
+         None if e["cur_rev_growth"] is None else e["cur_rev_growth"] > 0),
+        ("6M return", fmt_pct(e["flag_ret_6m"]), fmt_pct(e["cur_ret_6m"]),
+         band(e["cur_ret_6m"], criteria.RET_6M_MIN, criteria.RET_6M_MAX)),
+        ("3M return", fmt_pct(e["flag_ret_3m"]), fmt_pct(e["cur_ret_3m"]),
+         band(e["cur_ret_3m"], criteria.RET_3M_MIN, criteria.RET_3M_MAX)),
+        ("Max |monthly|", fmt_pct(e["flag_max_monthly"]),
+         fmt_pct(e["cur_max_monthly"]),
+         None if e["cur_max_monthly"] is None
+         else e["cur_max_monthly"] <= criteria.MAX_ABS_MONTHLY),
+        ("Market cap", fmt_money(e["flag_mcap"]), "—", None),
+    ]
+    return rows
+
+
+def _sparkline(evals, width=280, height=72, pad=6):
+    """Tiny inline-SVG price line from daily evaluations. None if <2 pts."""
+    pts = [(e["price"]) for e in evals if e["price"] is not None]
+    if len(pts) < 2:
+        return None
+    lo, hi = min(pts), max(pts)
+    span = (hi - lo) or 1.0
+    step = (width - 2 * pad) / (len(pts) - 1)
+    coords = []
+    for i, p in enumerate(pts):
+        x = pad + i * step
+        y = height - pad - (p - lo) / span * (height - 2 * pad)
+        coords.append(f"{x:.1f},{y:.1f}")
+    return {
+        "points": " ".join(coords),
+        "width": width,
+        "height": height,
+        "min": fmt_price(lo),
+        "max": fmt_price(hi),
+        "last_x": coords[-1].split(",")[0],
+        "last_y": coords[-1].split(",")[1],
+    }
+
+
+# ---------------------------------------------------------------- routes --
+
+@app.get("/health")
+def health():
+    # 200 whenever the process is up; data freshness lives in the UI (§9).
+    return JSONResponse({"status": "ok", "product": config.PRODUCT_NAME})
+
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request):
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            passing = _entries(s, status="passing")
+            n_ever = len(_entries(s))
+            # Current market cap lives on the latest daily evaluation.
+            run_dates = {
+                r.run_id: r.run_date
+                for r in s.execute(
+                    select(db.screen_runs.c.run_id, db.screen_runs.c.run_date)
+                ).all()
+            }
+            latest_eval = {}
+            for r in s.execute(
+                select(db.daily_evaluations)
+            ).mappings().all():
+                d = dict(r)
+                d["run_date"] = run_dates.get(d["run_id"])
+                cur = latest_eval.get(d["ticker"])
+                if cur is None or (d["run_date"] or "") >= (cur["run_date"] or ""):
+                    latest_eval[d["ticker"]] = d
+            for e in passing:
+                le = latest_eval.get(e["ticker"])
+                e["cur_mcap"] = le["mcap"] if le else None
+    except Exception:  # store missing/unreachable -> empty state, not 500
+        latest, passing, n_ever = None, [], 0
+    for e in passing:
+        e["days_flagged"] = (
+            days_between(e["first_flagged_date"], latest["run_date"])
+            if latest else None
+        )
+    ctx = _base_context(request, latest, n_ever)
+    ctx.update(passing=passing)
+    return templates.TemplateResponse(request, "index.html", ctx)
+
+
+@app.get("/ledger", response_class=HTMLResponse)
+def ledger_page(request: Request):
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            entries = _entries(s)
+    except Exception:
+        latest, entries = None, []
+    entries.sort(key=lambda e: (e["first_flagged_date"], e["ticker"]))
+    ctx = _base_context(request, latest, len(entries))
+    ctx.update(entries=entries)
+    return templates.TemplateResponse(request, "ledger.html", ctx)
+
+
+@app.get("/stock/{ticker}", response_class=HTMLResponse)
+def stock_page(request: Request, ticker: str):
+    ticker = ticker.upper()
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            row = s.execute(
+                select(db.ledger_entries).where(
+                    db.ledger_entries.c.ticker == ticker
+                )
+            ).mappings().first()
+            if row is None:
+                return HTMLResponse(
+                    f"<h1>{ticker} is not in the ledger</h1>"
+                    "<p>Only stocks that have passed the screen are "
+                    "tracked.</p>",
+                    status_code=404,
+                )
+            entry = dict(row)
+            run_dates = {
+                r.run_id: r.run_date
+                for r in s.execute(
+                    select(db.screen_runs.c.run_id, db.screen_runs.c.run_date)
+                ).all()
+            }
+            evals = []
+            for r in s.execute(
+                select(db.daily_evaluations).where(
+                    db.daily_evaluations.c.ticker == ticker
+                )
+            ).mappings().all():
+                d = dict(r)
+                d["run_date"] = run_dates.get(d["run_id"])
+                evals.append(d)
+            evals.sort(key=lambda d: d["run_date"] or "")
+            events = [
+                dict(r)
+                for r in s.execute(
+                    select(db.status_events)
+                    .where(db.status_events.c.ticker == ticker)
+                    .order_by(db.status_events.c.event_date,
+                              db.status_events.c.id)
+                ).mappings().all()
+            ]
+    except Exception:
+        return HTMLResponse("<h1>Ledger unavailable</h1>", status_code=503)
+    ctx = _base_context(request, latest, 0)
+    checks = _criterion_checks(entry)
+    if evals:  # current market cap from the latest evaluation
+        checks[-1] = ("Market cap", fmt_money(entry["flag_mcap"]),
+                      fmt_money(evals[-1]["mcap"]), None)
+    ctx.update(
+        entry=entry,
+        checks=checks,
+        evals=evals,
+        events=events,
+        spark=_sparkline(evals),
+        days_flagged=(
+            days_between(entry["first_flagged_date"], latest["run_date"])
+            if latest else None
+        ),
+    )
+    return templates.TemplateResponse(request, "stock.html", ctx)

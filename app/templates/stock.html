@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ product_name }} — {{ entry.ticker }}{% endblock %}
+{% block content %}
+<h1>{{ entry.ticker }} <span class="company">{{ entry.company_name }}</span></h1>
+
+<p class="counts">
+  First flagged {{ entry.first_flagged_date | datefmt }}
+  at {{ entry.first_flagged_price | price }}
+  {% if days_flagged is not none %}({{ days_flagged }} days ago){% endif %}
+  · Now {{ entry.current_price | price }}
+  · <strong class="{{ 'pos' if (entry.pct_since_flag or 0) >= 0 else 'neg' }}">{{ entry.pct_since_flag | pct }} since flag</strong>
+  · {% if entry.status == 'passing' %}<span class="pill pill-pass">Still passing</span>
+    {% elif entry.status == 'dropped_out' %}<span class="pill pill-out">Dropped out {{ entry.exit_date | datefmt }}</span>
+    {% else %}<span class="pill pill-stale">Unevaluated — data gap</span>{% endif %}
+</p>
+{% if entry.status == 'dropped_out' and entry.exit_reason %}
+<p class="reason-line">Exit reason: <strong>{{ entry.exit_reason }}</strong></p>
+{% endif %}
+{% if entry.status == 'unevaluated' and entry.status_note %}
+<p class="reason-line">{{ entry.status_note }}</p>
+{% endif %}
+{% if entry.flag_rev_method and 'proxy' in entry.flag_rev_method %}
+<p class="reason-line">Flagged via proxy revenue method
+({{ entry.flag_rev_method }}) — Yahoo quarterly YoY instead of EDGAR TTM.</p>
+{% endif %}
+
+{% if spark %}
+<div class="spark">
+  <svg width="{{ spark.width }}" height="{{ spark.height }}" viewBox="0 0 {{ spark.width }} {{ spark.height }}">
+    <polyline points="{{ spark.points }}" fill="none" stroke="#2f6db3" stroke-width="1.5"/>
+    <circle cx="{{ spark.last_x }}" cy="{{ spark.last_y }}" r="2.5" fill="#2f6db3"/>
+  </svg>
+  <div class="spark-meta">Price at each screen run · low {{ spark.min }} · high {{ spark.max }}</div>
+</div>
+{% endif %}
+
+<h2>Flag time vs now</h2>
+<table class="data">
+  <thead>
+    <tr><th>Metric</th><th class="num">At first flag</th><th class="num">Now</th><th>Passing now?</th></tr>
+  </thead>
+  <tbody>
+    {% for label, flag_v, cur_v, ok in checks %}
+    <tr>
+      <td>{{ label }}</td>
+      <td class="num">{{ flag_v }}</td>
+      <td class="num">{{ cur_v }}</td>
+      <td>{% if ok is none %}—{% elif ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Timeline</h2>
+<table class="data">
+  <thead>
+    <tr><th>Date</th><th>Event</th><th class="num">Price</th><th>Reason</th></tr>
+  </thead>
+  <tbody>
+    {% for ev in events %}
+    <tr>
+      <td>{{ ev.event_date | datefmt }}</td>
+      <td>
+        {% if ev.event_type == 'flagged' %}<span class="pill pill-pass">Flagged</span>
+        {% elif ev.event_type == 'exited' %}<span class="pill pill-out">Dropped out</span>
+        {% elif ev.event_type == 'reentered' %}<span class="pill pill-pass">Re-entered</span>
+        {% else %}{{ ev.event_type }}{% endif %}
+      </td>
+      <td class="num">{{ ev.price_at_event | price }}</td>
+      <td class="reason">{{ ev.reason or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Screen runs</h2>
+<table class="data sortable">
+  <thead>
+    <tr>
+      <th data-sort="str">Run date</th>
+      <th data-sort="num" class="num">Price</th>
+      <th data-sort="num" class="num">P/S</th>
+      <th data-sort="num" class="num">Rev Growth</th>
+      <th data-sort="num" class="num">6M</th>
+      <th data-sort="num" class="num">3M</th>
+      <th data-sort="str">Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for ev in evals %}
+    <tr>
+      <td data-v="{{ ev.run_date }}">{{ ev.run_date | datefmt }}</td>
+      <td class="num" data-v="{{ ev.price or '' }}">{{ ev.price | price }}</td>
+      <td class="num" data-v="{{ ev.ps_ttm or '' }}">{{ ev.ps_ttm | x }}</td>
+      <td class="num" data-v="{{ ev.rev_growth or '' }}">{{ ev.rev_growth | pct }}</td>
+      <td class="num" data-v="{{ ev.ret_6m or '' }}">{{ ev.ret_6m | pct }}</td>
+      <td class="num" data-v="{{ ev.ret_3m or '' }}">{{ ev.ret_3m | pct }}</td>
+      <td>{% if ev['pass'] %}<span class="ok">Pass</span>{% else %}<span class="bad">Fail</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

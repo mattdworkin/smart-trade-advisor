@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ product_name }} — History Ledger{% endblock %}
+{% block content %}
+<h1>History Ledger</h1>
+<p class="counts">Every stock that has ever passed the screen —
+{{ entries | length }} names. The ledger never forgets a flag: what it
+cost then, where it is now, and exactly which criterion knocked it out
+if it left.</p>
+
+{% if entries %}
+<table class="data sortable">
+  <thead>
+    <tr>
+      <th data-sort="str">Ticker</th>
+      <th data-sort="str">Company</th>
+      <th data-sort="str">First Flagged</th>
+      <th data-sort="num" class="num">Flag Price</th>
+      <th data-sort="num" class="num">Now</th>
+      <th data-sort="num" class="num">% Since Flag</th>
+      <th data-sort="str">Status</th>
+      <th data-sort="str">Exit Reason</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in entries %}
+    <tr>
+      <td class="ticker"><a href="/stock/{{ e.ticker }}">{{ e.ticker }}</a></td>
+      <td>{{ e.company_name }}</td>
+      <td data-v="{{ e.first_flagged_date }}">{{ e.first_flagged_date | datefmt }}</td>
+      <td class="num" data-v="{{ e.first_flagged_price or '' }}">{{ e.first_flagged_price | price }}</td>
+      <td class="num" data-v="{{ e.current_price or '' }}">{{ e.current_price | price }}</td>
+      <td class="num {{ 'pos' if (e.pct_since_flag or 0) >= 0 else 'neg' }}" data-v="{{ e.pct_since_flag or '' }}">{{ e.pct_since_flag | pct }}</td>
+      <td>
+        {% if e.status == 'passing' %}
+          <span class="pill pill-pass">Still passing</span>
+        {% elif e.status == 'dropped_out' %}
+          <span class="pill pill-out">Dropped out {{ e.exit_date | datefmt }}</span>
+        {% else %}
+          <span class="pill pill-stale">Unevaluated — data gap</span>
+        {% endif %}
+      </td>
+      <td class="reason">
+        {% if e.status == 'dropped_out' %}{{ e.exit_reason or '' }}
+        {% elif e.status == 'unevaluated' %}{{ e.status_note or '' }}
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">The ledger is empty — seed it with
+<code>python -m app.initdb</code>.</p>
+{% endif %}
+{% endblock %}

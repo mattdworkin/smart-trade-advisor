@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ product_name }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/">{{ product_name }}</a>
+    <nav>
+      <a href="/">Today's Pass List</a>
+      <a href="/ledger">History Ledger</a>
+    </nav>
+  </div>
+  <div class="wrap tagline">{{ tagline }}</div>
+</header>
+
+<main class="wrap">
+  <div class="freshness">
+    {% if latest_run %}
+      Data as of <strong>{{ latest_run.run_date | datefmt }}</strong>
+      · {{ "{:,}".format(latest_run.universe_count or 0) }} screened
+      · {{ latest_run.passed_count or 0 }} passed
+      {% if is_seed %}
+        · <span class="seed-note">Seeded from the Nov 17–27, 2026 screen
+        runs — first live refresh pending</span>
+      {% endif %}
+    {% else %}
+      <span class="seed-note">No screen runs recorded yet.</span>
+    {% endif %}
+  </div>
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="wrap foot">
+  <p>Criteria {{ criteria_version }} (frozen): P/S &lt; 2.0x · net cash
+  (cash &gt; debt) · revenue growth &gt; 0 · 6M return −10%…+30% · 3M return
+  −5%…+20% · max |monthly| move ≤ 15% · universe $300M–$10B, US-listed and
+  US-domiciled, avg volume ≥ 100K.</p>
+  <p>“First flagged” means first flagged since this screen began running on
+  Nov 17, 2026. Metrics only — no news, no hype, no trade suggestions.
+  Insurers (e.g. BOW, ORI) pass the net-cash test mechanically; treat that
+  signal as weaker for them. Names flagged via the Yahoo proxy revenue
+  method (e.g. TRS) are marked as such.</p>
+</footer>
+<script src="/static/sort.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ product_name }} — Today's Pass List{% endblock %}
+{% block content %}
+<h1>Today's Pass List</h1>
+<p class="counts">{{ passing | length }} passing
+  · {{ "{:,}".format(latest_run.universe_count or 0) if latest_run else 0 }} screened
+  · {{ n_ever }} ever flagged</p>
+
+{% if passing %}
+<table class="data sortable">
+  <thead>
+    <tr>
+      <th data-sort="str">Ticker</th>
+      <th data-sort="str">Company</th>
+      <th data-sort="num" class="num">Price</th>
+      <th data-sort="num" class="num">Mkt Cap</th>
+      <th data-sort="num" class="num">P/S</th>
+      <th data-sort="num" class="num">Net Cash</th>
+      <th data-sort="num" class="num">Rev Growth</th>
+      <th data-sort="num" class="num">6M</th>
+      <th data-sort="num" class="num">3M</th>
+      <th data-sort="num" class="num">Max Monthly</th>
+      <th data-sort="num" class="num">Flagged</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in passing %}
+    <tr>
+      <td class="ticker"><a href="/stock/{{ e.ticker }}">{{ e.ticker }}</a></td>
+      <td>{{ e.company_name }}</td>
+      <td class="num" data-v="{{ e.current_price or '' }}">{{ e.current_price | price }}</td>
+      <td class="num" data-v="{{ e.cur_mcap or '' }}">{{ e.cur_mcap | money }}</td>
+      <td class="num" data-v="{{ e.cur_ps or '' }}">{{ e.cur_ps | x }}</td>
+      <td class="num" data-v="{{ e.cur_net_cash or '' }}">{{ e.cur_net_cash | money }}</td>
+      <td class="num pos" data-v="{{ e.cur_rev_growth or '' }}">{{ e.cur_rev_growth | pct }}</td>
+      <td class="num {{ 'pos' if (e.cur_ret_6m or 0) >= 0 else 'neg' }}" data-v="{{ e.cur_ret_6m or '' }}">{{ e.cur_ret_6m | pct }}</td>
+      <td class="num {{ 'pos' if (e.cur_ret_3m or 0) >= 0 else 'neg' }}" data-v="{{ e.cur_ret_3m or '' }}">{{ e.cur_ret_3m | pct }}</td>
+      <td class="num" data-v="{{ e.cur_max_monthly or '' }}">{{ e.cur_max_monthly | pct }}</td>
+      <td class="num" data-v="{{ e.days_flagged if e.days_flagged is not none else '' }}">
+        {% if e.days_flagged is not none %}{{ e.days_flagged }}d ago{% else %}—{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No stocks are currently passing — or the ledger has not
+been seeded yet.</p>
+{% endif %}
+{% endblock %}

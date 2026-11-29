@@ -1,77 +1,101 @@
-# Smart Trade Advisor: Agentic Market Research Platform
+# PreRun (working name)
 
-This project is now a role-aware AI market research agent designed for the morning trading workflow.
+A metrics-only stock screener with a memory. Every weekday it runs one
+frozen screen — cheap on sales, net cash on the balance sheet, revenue
+still growing, and a calm chart (not crashing, not mooning) — over the
+broad US small/mid-cap universe. Whatever passes goes on the **pass
+list**. Whatever has *ever* passed goes into a permanent **history
+ledger**: the price and metrics on the day it was first flagged, where
+it is now, whether it still qualifies, and — if it left — exactly which
+criterion knocked it out.
 
-It routes each question to the most useful sources (market data, NewsAPI.ai headlines, vector knowledge, and company relationship graph), then produces a personalized answer and an automated implementation action plan.
+No news. No hype. No name recognition. Metrics only.
 
-## What It Does
+## The screen (criteria v1 — frozen)
 
-- Uses a source-routing agent to decide where to fetch evidence.
-- Stores and searches knowledge docs in Neon Postgres with `pgvector`.
-- Builds/query company-stock relationships in Neo4j (with Graphiti-compatible architecture).
-- Pulls daily market headlines from NewsAPI.ai (with NYT fallback) and generates brief summaries.
-- Produces continuously refreshed predictions:
-  - biggest winners predicted
-  - biggest losers predicted
-  - best long-term setups
-  - high-attention watchlist
-- Adapts output and action planning by user role (`retail`, `pro_trader`, `advisor`, `executive`).
+A stock passes only if **all** of these hold:
 
-## Architecture
+- **P/S (TTM) < 2.0x** — market cap over trailing-twelve-month revenue
+  (SEC EDGAR filings; Yahoo as a flagged fallback)
+- **Net cash** — cash & equivalents greater than total debt
+- **Revenue growth > 0** — TTM vs prior TTM
+- **6-month return between −10% and +30%** — not crashing, not already run
+- **3-month return between −5% and +20%**
+- **No single month moved more than 15%** in the last ~6 months
 
-- `app.py`: FastAPI app + scheduler + API routes + UI serving
-- `smart_trade_agent/agent/orchestrator.py`: central reasoning/orchestration
-- `smart_trade_agent/agent/source_router.py`: source selection logic
-- `smart_trade_agent/services/vector_store.py`: Neon pgvector ingest/search
-- `smart_trade_agent/services/graph_service.py`: Neo4j relationship ingest/query
-- `smart_trade_agent/services/news_service.py`: NewsAPI.ai + NYT ingest + summary
-- `smart_trade_agent/services/prediction_service.py`: ranking engine for winners/losers/long-term/watchlist
-- `smart_trade_agent/services/profile_service.py`: role and intent adaptation
-- `smart_trade_agent/services/implementation_layer.py`: action generation for implementation workflows
-- `infrastructure/sql/neon_pgvector.sql`: Neon schema setup (extensions + tables + indexes)
+Universe: US-listed (NASDAQ/NYSE/AMEX) and US-domiciled, market cap
+$300M–$10B, 3-month average daily volume ≥ 100K shares. S&P 500 names
+are deliberately excluded — the point is finding names early, before
+they run.
 
-## Quick Start
+The criteria live in exactly one place (`app/criteria.py`) and are
+versioned: every ledger record carries the `criteria_version` that
+produced it, so historical exit reasons stay interpretable forever.
 
-1. Install dependencies:
+## The ledger rules
 
-```bash
-pip install -r requirements.txt
-```
+- A stock enters the ledger the first time it passes, with an immutable
+  flag snapshot (date, price, all metrics) and a `flagged` event.
+- Later runs append a daily evaluation per tracked stock, plus
+  `re-entered` / `dropped out` events on real status changes.
+- An exit reason names the **first failing criterion** in a fixed
+  priority order (P/S → net cash → revenue growth → 6M band → 3M band →
+  monthly cap), with the actual value vs the threshold.
+- **A data gap never counts as a dropout.** If a run can't evaluate a
+  stock (missing filings, missing prices), its status doesn't change;
+  if it stays unevaluated through the latest run it's marked
+  *unevaluated* — visibly different from *dropped out*.
 
-2. Configure environment:
-
-```bash
-copy .env.example .env
-```
-
-3. Fill `.env` with:
-- `NEON_DATABASE_URL` for pgvector
-- `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`
-- `NEWSAPI_AI_KEY`
-- optionally `NEWS_PROVIDER` (`auto`, `newsapi_ai`, or `nyt`)
-- optionally `NYT_API_KEY` for fallback
-- `OPENAI_API_KEY` (optional but recommended)
-
-4. Run:
+## Running locally
 
 ```bash
-python app.py
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+.venv/bin/python -m app.initdb        # migrations + seed Nov 17–27, 2026 history
+.venv/bin/uvicorn app.main:app --port 8000
+# → http://localhost:8000          Today's Pass List
+# → http://localhost:8000/ledger   History Ledger
+# → http://localhost:8000/stock/LYFT
 ```
 
-Open `http://localhost:8000`.
+Pages serve from a local SQLite file (`prerun.db`) by default; set
+`DATABASE_URL` for Postgres (Neon in production). The schema is created
+by versioned SQL migrations in `app/migrations/` and is
+Postgres-portable.
 
-## API Endpoints
+## Refreshing
 
-- `GET /api/dashboard`
-- `POST /api/query`
-- `POST /api/knowledge/documents`
-- `GET /api/graph/{symbol}`
-- `POST /api/refresh`
-- `GET /api/health`
+```bash
+.venv/bin/python -m app.refresh              # full screen (~25 min) + ledger update
+.venv/bin/python -m app.refresh --price-only # prices only; never changes a status
+.venv/bin/python -m app.refresh --dry-run    # wiring check, no network, no writes
+```
 
-## Notes
+The web process makes **zero external calls at startup** and serves an
+empty state if the database is unreachable. All fetching happens in the
+refresh job, and a failed run changes no stock's status. (The previous
+incarnation of this project died repeatedly on Render with exit status
+3 because it made unguarded live calls during boot; this architecture
+is the fix.)
 
-- If OpenAI is not configured, embeddings and answer synthesis use deterministic fallback logic.
-- If Neo4j is not configured, graph operations run in memory.
-- If `NEWSAPI_AI_KEY` is set and `NEWS_PROVIDER=auto`, NewsAPI.ai is used first.
-- If NewsAPI.ai fails or no key is set, NYT API (or NYT RSS) is used as fallback.
+## Layout
+
+```
+app/
+  config.py     product name (the ONLY place it's defined), DB URL
+  criteria.py   the frozen criteria constants, version "v1"
+  screener.py   the screening pipeline (vendored from the daily screen)
+  ledger.py     status transitions, exit reasons, data-gap rules
+  seed.py       one-time import of the Nov 17–27, 2026 run history
+  refresh.py    the refresh job (full screen / price-only)
+  db.py         lazy engine + versioned migration runner
+  migrations/   numbered SQL migrations
+  main.py       FastAPI app: /, /ledger, /stock/{ticker}, /health
+  templates/    server-rendered pages
+  static/       stylesheet + table sorting
+render.yaml     Render blueprint for the production deploy
+```
+
+Renaming the product is a one-line change: `PRODUCT_NAME` in
+`app/config.py` (or the `PRODUCT_NAME` env var).
