@@ -17,4 +17,4 @@ jobs:
       - name: Run migrations + seed import
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python -m app.initdb
+        run: python -m app.initdb --results-dir seed-data
