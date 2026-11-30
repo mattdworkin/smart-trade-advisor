@@ -1,0 +1,20 @@
+name: PreRun — one-time database init + seed
+
+# Manual only. Run once to create tables in Neon and load the
+# November 2026 screen history (9 runs, 11 tickers, 91 evaluations).
+on:
+  workflow_dispatch:
+
+jobs:
+  initdb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run migrations + seed import
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m app.initdb
