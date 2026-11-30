@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-11-23",
+  "run_at_local": "2026-11-23T14:14:50",
+  "universe_name": "discovery",
+  "universe": 2305,
+  "passed": 5,
+  "failed": 2300,
+  "fail_reason_counts": {
+    "6M return out of band": 1283,
+    "3M return out of band": 1663,
+    "monthly move too large": 1600,
+    "data unavailable": 1814,
+    "P/S >= 2x": 657,
+    "revenue growth <= 0": 280,
+    "foreign-domiciled": 22,
+    "net debt (cash <= debt)": 92
+  },
+  "info_fetch_attempted": 145,
+  "info_fetch_failures": 0,
+  "tickers_no_price_data": 0,
+  "tickers_rev_proxy": 85,
+  "tickers_rev_unavailable": 878,
+  "tickers_ps_edgar": 1341,
+  "tickers_ps_yahoo": 88,
+  "criteria": {
+    "ps_max": 2.0,
+    "ps_method": "marketCap / EDGAR TTM revenue (primary); Yahoo priceToSalesTrailing12Months fallback",
+    "net_cash": "totalCash > totalDebt",
+    "revenue_growth": "TTM vs prior TTM > 0 (EDGAR; Yahoo quarterly YoY fallback, flagged)",
+    "ret_6m": [
+      -0.1,
+      0.3
+    ],
+    "ret_3m": [
+      -0.05,
+      0.2
+    ],
+    "max_abs_monthly": 0.15,
+    "universe": "discovery: US-listed (NASDAQ/NYSE/AMEX), mcap $300M-$10B, 3M avg volume >= 100K shares, US-domiciled only"
+  },
+  "prefilter": {
+    "screener_total": 7263,
+    "name_excluded": 419,
+    "candidates": 2305,
+    "mcap_min": 300000000,
+    "mcap_max": 10000000000,
+    "min_avgvol": 100000,
+    "exchanges": [
+      "NMS",
+      "NYQ",
+      "ASE",
+      "NGM",
+      "NCM"
+    ]
+  }
+}
