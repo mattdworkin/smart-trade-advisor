@@ -1,1 +1,311 @@
-IiIiUHJlUnVuIHdlYiBhcHAg4oCUIHRocmVlIHNlcnZlci1yZW5kZXJlZCB2aWV3cyBvdmVyIHRoZSBsZWRnZXIuCgpCb290IGNvbnRyYWN0IChTUEVDIMKnOSwgd3JpdHRlbiBhZnRlciB0aGUgb2xkIGFwcCdzIGV4aXQtMyBkZWF0aHMpOgp0aGlzIG1vZHVsZSBtYWtlcyBaRVJPIGV4dGVybmFsIGNhbGxzIGF0IGltcG9ydCBvciBzdGFydHVwIOKAlCBubyBkYXRhYmFzZQpjb25uZWN0aW9uLCBubyBtaWdyYXRpb25zLCBubyBmZXRjaGVzLiBUaGUgZGF0YWJhc2UgaXMgdG91Y2hlZCBsYXppbHksCnBlciByZXF1ZXN0LCBhbmQgaWYgdGhlIHN0b3JlIGlzIG1pc3Npbmcgb3IgZW1wdHkgdGhlIHBhZ2VzIHJlbmRlciBhbgplbXB0eSBzdGF0ZSBpbnN0ZWFkIG9mIGNyYXNoaW5nLiBBbGwgZXh0ZXJuYWwgd29yayBsaXZlcyBpbiB0aGUgcmVmcmVzaApqb2IgKGFwcC9yZWZyZXNoLnB5KSwgd2hpY2ggdGhpcyBwcm9jZXNzIG5ldmVyIGltcG9ydHMuCiIiIgoKZnJvbSBkYXRldGltZSBpbXBvcnQgZGF0ZSwgZGF0ZXRpbWUKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCgpmcm9tIGZhc3RhcGkgaW1wb3J0IEZhc3RBUEksIFJlcXVlc3QKZnJvbSBmYXN0YXBpLnJlc3BvbnNlcyBpbXBvcnQgSFRNTFJlc3BvbnNlLCBKU09OUmVzcG9uc2UKZnJvbSBmYXN0YXBpLnN0YXRpY2ZpbGVzIGltcG9ydCBTdGF0aWNGaWxlcwpmcm9tIGZhc3RhcGkudGVtcGxhdGluZyBpbXBvcnQgSmluamEyVGVtcGxhdGVzCmZyb20gc3FsYWxjaGVteSBpbXBvcnQgc2VsZWN0Cgpmcm9tIC4gaW1wb3J0IGNvbmZpZywgY3JpdGVyaWEsIGRiCgpCQVNFID0gUGF0aChfX2ZpbGVfXykucmVzb2x2ZSgpLnBhcmVudAoKYXBwID0gRmFzdEFQSSh0aXRsZT1jb25maWcuUFJPRFVDVF9OQU1FKQphcHAubW91bnQoIi9zdGF0aWMiLCBTdGF0aWNGaWxlcyhkaXJlY3Rvcnk9QkFTRSAvICJzdGF0aWMiKSwgbmFtZT0ic3RhdGljIikKdGVtcGxhdGVzID0gSmluamEyVGVtcGxhdGVzKGRpcmVjdG9yeT1CQVNFIC8gInRlbXBsYXRlcyIpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0gZm9ybWF0dGluZyAtLQoKZGVmIGZtdF9wcmljZSh2KToKICAgIHJldHVybiAiLSIgaWYgdiBpcyBOb25lIGVsc2UgZiIke3Y6LC4yZn0iCgoKZGVmIGZtdF9wY3Qodik6CiAgICByZXR1cm4gIi0iIGlmIHYgaXMgTm9uZSBlbHNlIGYie3YgKiAxMDA6Ky4xZn0lIgoKCmRlZiBmbXRfeCh2KToKICAgIHJldHVybiAiLSIgaWYgdiBpcyBOb25lIGVsc2UgZiJ7djouMmZ9eCIKCgpkZWYgZm10X21vbmV5KHYpOgogICAgIiIiRG9sbGFycyAtPiAkMS4yM0IgLyAkNjE3LjBNIC8gJDQ3LjJNLiIiIgogICAgaWYgdiBpcyBOb25lOgogICAgICAgIHJldHVybiAiLSIKICAgIGEgPSBhYnModikKICAgIGlmIGEgPj0gMWU5OgogICAgICAgIHJldHVybiBmIiR7diAvIDFlOTosLjJmfUIiCiAgICBpZiBhID49IDFlNjoKICAgICAgICByZXR1cm4gZiIke3YgLyAxZTY6LC4xZn1NIgogICAgcmV0dXJuIGYiJHt2OiwuMGZ9IgoKCmRlZiBmbXRfZGF0ZShpc28pOgogICAgaWYgbm90IGlzbzoKICAgICAgICByZXR1cm4gIi0iCiAgICB0cnk6CiAgICAgICAgcmV0dXJuIGRhdGV0aW1lLnN0cnB0aW1lKGlzb1s6MTBdLCAiJVktJW0tJWQiKS5zdHJmdGltZSgiJWIgJWQsICVZIikKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHJldHVybiBpc28KCgpkZWYgZGF5c19iZXR3ZWVuKGEsIGIpOgogICAgdHJ5OgogICAgICAgIGQxID0gZGF0ZS5mcm9taXNvZm9ybWF0KGFbOjEwXSkKICAgICAgICBkMiA9IGRhdGUuZnJvbWlzb2Zvcm1hdChiWzoxMF0pCiAgICAgICAgcmV0dXJuIChkMiAtIGQxKS5kYXlzCiAgICBleGNlcHQgKFZhbHVlRXJyb3IsIFR5cGVFcnJvcik6CiAgICAgICAgcmV0dXJuIE5vbmUKCgpmb3IgX25hbWUsIF9mbiBpbiB7CiAgICAicHJpY2UiOiBmbXRfcHJpY2UsCiAgICAicGN0IjogZm10X3BjdCwKICAgICJ4IjogZm10X3gsCiAgICAibW9uZXkiOiBmbXRfbW9uZXksCiAgICAiZGF0ZWZtdCI6IGZtdF9kYXRlLAp9Lml0ZW1zKCk6CiAgICB0ZW1wbGF0ZXMuZW52LmZpbHRlcnNbX25hbWVdID0gX2ZuCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0gZGF0YSAtLQoKZGVmIF9sYXRlc3RfcnVuKHMpOgogICAgcm93ID0gcy5leGVjdXRlKAogICAgICAgIHNlbGVjdChkYi5zY3JlZW5fcnVucykKICAgICAgICAud2hlcmUoZGIuc2NyZWVuX3J1bnMuYy5zdGF0dXMuaW5fKCgic3VjY2VzcyIsICJwYXJ0aWFsIikpKQogICAgICAgIC5vcmRlcl9ieShkYi5zY3JlZW5fcnVucy5jLnJ1bl9kYXRlLmRlc2MoKSwKICAgICAgICAgICAgICAgICAgZGIuc2NyZWVuX3J1bnMuYy5zdGFydGVkX2F0LmRlc2MoKSkKICAgICAgICAubGltaXQoMSkKICAgICkubWFwcGluZ3MoKS5maXJzdCgpCiAgICByZXR1cm4gZGljdChyb3cpIGlmIHJvdyBlbHNlIE5vbmUKCgpkZWYgX2NsZWFuKHRleHQpOgogICAgIyBSb3dzIHN0b3JlZCBiZWZvcmUgTm92IDI5LCAyMDI2IHVzZWQgYW4gZW0gZGFzaCBpbiByZWFzb24gdGV4dC4KICAgICMgUmVuZGVyIHRob3NlIHdpdGggYSBjb2xvbiBpbnN0ZWFkLgogICAgaWYgaXNpbnN0YW5jZSh0ZXh0LCBzdHIpOgogICAgICAgIHJldHVybiB0ZXh0LnJlcGxhY2UoIiDigJQgIiwgIjogIikKICAgIHJldHVybiB0ZXh0CgoKZGVmIF9lbnRyaWVzKHMsIHN0YXR1cz1Ob25lKToKICAgIHEgPSBzZWxlY3QoZGIubGVkZ2VyX2VudHJpZXMpCiAgICBpZiBzdGF0dXM6CiAgICAgICAgcSA9IHEud2hlcmUoZGIubGVkZ2VyX2VudHJpZXMuYy5zdGF0dXMgPT0gc3RhdHVzKQogICAgcSA9IHEub3JkZXJfYnkoZGIubGVkZ2VyX2VudHJpZXMuYy50aWNrZXIpCiAgICBvdXQgPSBbXQogICAgZm9yIHIgaW4gcy5leGVjdXRlKHEpLm1hcHBpbmdzKCkuYWxsKCk6CiAgICAgICAgZCA9IGRpY3QocikKICAgICAgICBmb3IgayBpbiAoImV4aXRfcmVhc29uIiwgInN0YXR1c19ub3RlIik6CiAgICAgICAgICAgIGlmIGsgaW4gZDoKICAgICAgICAgICAgICAgIGRba10gPSBfY2xlYW4oZFtrXSkKICAgICAgICBvdXQuYXBwZW5kKGQpCiAgICByZXR1cm4gb3V0CgoKZGVmIF9iYXNlX2NvbnRleHQocmVxdWVzdCwgbGF0ZXN0X3J1biwgbl9ldmVyKToKICAgIGlzX3NlZWQgPSBib29sKGxhdGVzdF9ydW4gYW5kIGxhdGVzdF9ydW5bInJ1bl9pZCJdLnN0YXJ0c3dpdGgoInNlZWQtIikpCiAgICByZXR1cm4gewogICAgICAgICJyZXF1ZXN0IjogcmVxdWVzdCwKICAgICAgICAicHJvZHVjdF9uYW1lIjogY29uZmlnLlBST0RVQ1RfTkFNRSwKICAgICAgICAidGFnbGluZSI6IGNvbmZpZy5QUk9EVUNUX1RBR0xJTkUsCiAgICAgICAgImNyaXRlcmlhX3ZlcnNpb24iOiBjcml0ZXJpYS5DUklURVJJQV9WRVJTSU9OLAogICAgICAgICJsYXRlc3RfcnVuIjogbGF0ZXN0X3J1biwKICAgICAgICAiaXNfc2VlZCI6IGlzX3NlZWQsCiAgICAgICAgIm5fZXZlciI6IG5fZXZlciwKICAgIH0KCgpkZWYgX2NyaXRlcmlvbl9jaGVja3MoZSk6CiAgICAiIiIobGFiZWwsIGZsYWcgdmFsdWUsIGN1cnJlbnQgdmFsdWUsIGN1cnJlbnQgb2s/KSBwZXIgY3JpdGVyaW9uLiIiIgogICAgZGVmIGJhbmQodiwgbG8sIGhpKToKICAgICAgICByZXR1cm4gTm9uZSBpZiB2IGlzIE5vbmUgZWxzZSAobG8gPD0gdiA8PSBoaSkKCiAgICByb3dzID0gWwogICAgICAgICgiUHJpY2UiLCBmbXRfcHJpY2UoZVsiZmlyc3RfZmxhZ2dlZF9wcmljZSJdKSwKICAgICAgICAgZm10X3ByaWNlKGVbImN1cnJlbnRfcHJpY2UiXSksIE5vbmUpLAogICAgICAgICgiUC9TIChUVE0pIiwgZm10X3goZVsiZmxhZ19wcyJdKSwgZm10X3goZVsiY3VyX3BzIl0pLAogICAgICAgICBOb25lIGlmIGVbImN1cl9wcyJdIGlzIE5vbmUgZWxzZSBlWyJjdXJfcHMiXSA8IGNyaXRlcmlhLlBTX01BWCksCiAgICAgICAgKCJOZXQgY2FzaCIsIGZtdF9tb25leShlWyJmbGFnX25ldF9jYXNoIl0pLAogICAgICAgICBmbXRfbW9uZXkoZVsiY3VyX25ldF9jYXNoIl0pLAogICAgICAgICBOb25lIGlmIGVbImN1cl9uZXRfY2FzaCJdIGlzIE5vbmUgZWxzZSBlWyJjdXJfbmV0X2Nhc2giXSA+IDApLAogICAgICAgICgiUmV2ZW51ZSBncm93dGgiLCBmbXRfcGN0KGVbImZsYWdfcmV2X2dyb3d0aCJdKSwKICAgICAgICAgZm10X3BjdChlWyJjdXJfcmV2X2dyb3d0aCJdKSwKICAgICAgICAgTm9uZSBpZiBlWyJjdXJfcmV2X2dyb3d0aCJdIGlzIE5vbmUgZWxzZSBlWyJjdXJfcmV2X2dyb3d0aCJdID4gMCksCiAgICAgICAgKCI2TSByZXR1cm4iLCBmbXRfcGN0KGVbImZsYWdfcmV0XzZtIl0pLCBmbXRfcGN0KGVbImN1cl9yZXRfNm0iXSksCiAgICAgICAgIGJhbmQoZVsiY3VyX3JldF82bSJdLCBjcml0ZXJpYS5SRVRfNk1fTUlOLCBjcml0ZXJpYS5SRVRfNk1fTUFYKSksCiAgICAgICAgKCIzTSByZXR1cm4iLCBmbXRfcGN0KGVbImZsYWdfcmV0XzNtIl0pLCBmbXRfcGN0KGVbImN1cl9yZXRfM20iXSksCiAgICAgICAgIGJhbmQoZVsiY3VyX3JldF8zbSJdLCBjcml0ZXJpYS5SRVRfM01fTUlOLCBjcml0ZXJpYS5SRVRfM01fTUFYKSksCiAgICAgICAgKCJNYXggfG1vbnRobHl8IiwgZm10X3BjdChlWyJmbGFnX21heF9tb250aGx5Il0pLAogICAgICAgICBmbXRfcGN0KGVbImN1cl9tYXhfbW9udGhseSJdKSwKICAgICAgICAgTm9uZSBpZiBlWyJjdXJfbWF4X21vbnRobHkiXSBpcyBOb25lCiAgICAgICAgIGVsc2UgZVsiY3VyX21heF9tb250aGx5Il0gPD0gY3JpdGVyaWEuTUFYX0FCU19NT05USExZKSwKICAgICAgICAoIk1hcmtldCBjYXAiLCBmbXRfbW9uZXkoZVsiZmxhZ19tY2FwIl0pLCAiLSIsIE5vbmUpLAogICAgXQogICAgcmV0dXJuIHJvd3MKCgpkZWYgX3NwYXJrbGluZShldmFscywgd2lkdGg9MjgwLCBoZWlnaHQ9NzIsIHBhZD02KToKICAgICIiIlRpbnkgaW5saW5lLVNWRyBwcmljZSBsaW5lIGZyb20gZGFpbHkgZXZhbHVhdGlvbnMuIE5vbmUgaWYgPDIgcHRzLiIiIgogICAgcHRzID0gWyhlWyJwcmljZSJdKSBmb3IgZSBpbiBldmFscyBpZiBlWyJwcmljZSJdIGlzIG5vdCBOb25lXQogICAgaWYgbGVuKHB0cykgPCAyOgogICAgICAgIHJldHVybiBOb25lCiAgICBsbywgaGkgPSBtaW4ocHRzKSwgbWF4KHB0cykKICAgIHNwYW4gPSAoaGkgLSBsbykgb3IgMS4wCiAgICBzdGVwID0gKHdpZHRoIC0gMiAqIHBhZCkgLyAobGVuKHB0cykgLSAxKQogICAgY29vcmRzID0gW10KICAgIGZvciBpLCBwIGluIGVudW1lcmF0ZShwdHMpOgogICAgICAgIHggPSBwYWQgKyBpICogc3RlcAogICAgICAgIHkgPSBoZWlnaHQgLSBwYWQgLSAocCAtIGxvKSAvIHNwYW4gKiAoaGVpZ2h0IC0gMiAqIHBhZCkKICAgICAgICBjb29yZHMuYXBwZW5kKGYie3g6LjFmfSx7eTouMWZ9IikKICAgIHJldHVybiB7CiAgICAgICAgInBvaW50cyI6ICIgIi5qb2luKGNvb3JkcyksCiAgICAgICAgIndpZHRoIjogd2lkdGgsCiAgICAgICAgImhlaWdodCI6IGhlaWdodCwKICAgICAgICAibWluIjogZm10X3ByaWNlKGxvKSwKICAgICAgICAibWF4IjogZm10X3ByaWNlKGhpKSwKICAgICAgICAibGFzdF94IjogY29vcmRzWy0xXS5zcGxpdCgiLCIpWzBdLAogICAgICAgICJsYXN0X3kiOiBjb29yZHNbLTFdLnNwbGl0KCIsIilbMV0sCiAgICB9CgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIHJvdXRlcyAtLQoKQGFwcC5nZXQoIi9oZWFsdGgiKQpkZWYgaGVhbHRoKCk6CiAgICAjIDIwMCB3aGVuZXZlciB0aGUgcHJvY2VzcyBpcyB1cDsgZGF0YSBmcmVzaG5lc3MgbGl2ZXMgaW4gdGhlIFVJICjCpzkpLgogICAgcmV0dXJuIEpTT05SZXNwb25zZSh7InN0YXR1cyI6ICJvayIsICJwcm9kdWN0IjogY29uZmlnLlBST0RVQ1RfTkFNRX0pCgoKQGFwcC5nZXQoIi8iLCByZXNwb25zZV9jbGFzcz1IVE1MUmVzcG9uc2UpCmRlZiBpbmRleChyZXF1ZXN0OiBSZXF1ZXN0KToKICAgIHRyeToKICAgICAgICB3aXRoIGRiLnNlc3Npb24oKSBhcyBzOgogICAgICAgICAgICBsYXRlc3QgPSBfbGF0ZXN0X3J1bihzKQogICAgICAgICAgICBwYXNzaW5nID0gX2VudHJpZXMocywgc3RhdHVzPSJwYXNzaW5nIikKICAgICAgICAgICAgbl9ldmVyID0gbGVuKF9lbnRyaWVzKHMpKQogICAgICAgICAgICAjIEN1cnJlbnQgbWFya2V0IGNhcCBsaXZlcyBvbiB0aGUgbGF0ZXN0IGRhaWx5IGV2YWx1YXRpb24uCiAgICAgICAgICAgIHJ1bl9kYXRlcyA9IHsKICAgICAgICAgICAgICAgIHIucnVuX2lkOiByLnJ1bl9kYXRlCiAgICAgICAgICAgICAgICBmb3IgciBpbiBzLmV4ZWN1dGUoCiAgICAgICAgICAgICAgICAgICAgc2VsZWN0KGRiLnNjcmVlbl9ydW5zLmMucnVuX2lkLCBkYi5zY3JlZW5fcnVucy5jLnJ1bl9kYXRlKQogICAgICAgICAgICAgICAgKS5hbGwoKQogICAgICAgICAgICB9CiAgICAgICAgICAgIGxhdGVzdF9ldmFsID0ge30KICAgICAgICAgICAgZm9yIHIgaW4gcy5leGVjdXRlKAogICAgICAgICAgICAgICAgc2VsZWN0KGRiLmRhaWx5X2V2YWx1YXRpb25zKQogICAgICAgICAgICApLm1hcHBpbmdzKCkuYWxsKCk6CiAgICAgICAgICAgICAgICBkID0gZGljdChyKQogICAgICAgICAgICAgICAgZFsicnVuX2RhdGUiXSA9IHJ1bl9kYXRlcy5nZXQoZFsicnVuX2lkIl0pCiAgICAgICAgICAgICAgICBjdXIgPSBsYXRlc3RfZXZhbC5nZXQoZFsidGlja2VyIl0pCiAgICAgICAgICAgICAgICBpZiBjdXIgaXMgTm9uZSBvciAoZFsicnVuX2RhdGUiXSBvciAiIikgPj0gKGN1clsicnVuX2RhdGUiXSBvciAiIik6CiAgICAgICAgICAgICAgICAgICAgbGF0ZXN0X2V2YWxbZFsidGlja2VyIl1dID0gZAogICAgICAgICAgICBmb3IgZSBpbiBwYXNzaW5nOgogICAgICAgICAgICAgICAgbGUgPSBsYXRlc3RfZXZhbC5nZXQoZVsidGlja2VyIl0pCiAgICAgICAgICAgICAgICBlWyJjdXJfbWNhcCJdID0gbGVbIm1jYXAiXSBpZiBsZSBlbHNlIE5vbmUKICAgIGV4Y2VwdCBFeGNlcHRpb246ICAjIHN0b3JlIG1pc3NpbmcvdW5yZWFjaGFibGUgLT4gZW1wdHkgc3RhdGUsIG5vdCA1MDAKICAgICAgICBsYXRlc3QsIHBhc3NpbmcsIG5fZXZlciA9IE5vbmUsIFtdLCAwCiAgICBmb3IgZSBpbiBwYXNzaW5nOgogICAgICAgIGVbImRheXNfZmxhZ2dlZCJdID0gKAogICAgICAgICAgICBkYXlzX2JldHdlZW4oZVsiZmlyc3RfZmxhZ2dlZF9kYXRlIl0sIGxhdGVzdFsicnVuX2RhdGUiXSkKICAgICAgICAgICAgaWYgbGF0ZXN0IGVsc2UgTm9uZQogICAgICAgICkKICAgIGN0eCA9IF9iYXNlX2NvbnRleHQocmVxdWVzdCwgbGF0ZXN0LCBuX2V2ZXIpCiAgICBjdHgudXBkYXRlKHBhc3Npbmc9cGFzc2luZykKICAgIHJldHVybiB0ZW1wbGF0ZXMuVGVtcGxhdGVSZXNwb25zZShyZXF1ZXN0LCAiaW5kZXguaHRtbCIsIGN0eCkKCgpAYXBwLmdldCgiL2xlZGdlciIsIHJlc3BvbnNlX2NsYXNzPUhUTUxSZXNwb25zZSkKZGVmIGxlZGdlcl9wYWdlKHJlcXVlc3Q6IFJlcXVlc3QpOgogICAgdHJ5OgogICAgICAgIHdpdGggZGIuc2Vzc2lvbigpIGFzIHM6CiAgICAgICAgICAgIGxhdGVzdCA9IF9sYXRlc3RfcnVuKHMpCiAgICAgICAgICAgIGVudHJpZXMgPSBfZW50cmllcyhzKQogICAgZXhjZXB0IEV4Y2VwdGlvbjoKICAgICAgICBsYXRlc3QsIGVudHJpZXMgPSBOb25lLCBbXQogICAgZW50cmllcy5zb3J0KGtleT1sYW1iZGEgZTogKGVbImZpcnN0X2ZsYWdnZWRfZGF0ZSJdLCBlWyJ0aWNrZXIiXSkpCiAgICBjdHggPSBfYmFzZV9jb250ZXh0KHJlcXVlc3QsIGxhdGVzdCwgbGVuKGVudHJpZXMpKQogICAgY3R4LnVwZGF0ZShlbnRyaWVzPWVudHJpZXMpCiAgICByZXR1cm4gdGVtcGxhdGVzLlRlbXBsYXRlUmVzcG9uc2UocmVxdWVzdCwgImxlZGdlci5odG1sIiwgY3R4KQoKCkBhcHAuZ2V0KCIvc3RvY2sve3RpY2tlcn0iLCByZXNwb25zZV9jbGFzcz1IVE1MUmVzcG9uc2UpCmRlZiBzdG9ja19wYWdlKHJlcXVlc3Q6IFJlcXVlc3QsIHRpY2tlcjogc3RyKToKICAgIHRpY2tlciA9IHRpY2tlci51cHBlcigpCiAgICB0cnk6CiAgICAgICAgd2l0aCBkYi5zZXNzaW9uKCkgYXMgczoKICAgICAgICAgICAgbGF0ZXN0ID0gX2xhdGVzdF9ydW4ocykKICAgICAgICAgICAgcm93ID0gcy5leGVjdXRlKAogICAgICAgICAgICAgICAgc2VsZWN0KGRiLmxlZGdlcl9lbnRyaWVzKS53aGVyZSgKICAgICAgICAgICAgICAgICAgICBkYi5sZWRnZXJfZW50cmllcy5jLnRpY2tlciA9PSB0aWNrZXIKICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgKS5tYXBwaW5ncygpLmZpcnN0KCkKICAgICAgICAgICAgaWYgcm93IGlzIE5vbmU6CiAgICAgICAgICAgICAgICByZXR1cm4gSFRNTFJlc3BvbnNlKAogICAgICAgICAgICAgICAgICAgIGYiPGgxPnt0aWNrZXJ9IGlzIG5vdCBpbiB0aGUgbGVkZ2VyPC9oMT4iCiAgICAgICAgICAgICAgICAgICAgIjxwPk9ubHkgc3RvY2tzIHRoYXQgaGF2ZSBwYXNzZWQgdGhlIHNjcmVlbiBhcmUgIgogICAgICAgICAgICAgICAgICAgICJ0cmFja2VkLjwvcD4iLAogICAgICAgICAgICAgICAgICAgIHN0YXR1c19jb2RlPTQwNCwKICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgZW50cnkgPSBkaWN0KHJvdykKICAgICAgICAgICAgZm9yIGsgaW4gKCJleGl0X3JlYXNvbiIsICJzdGF0dXNfbm90ZSIpOgogICAgICAgICAgICAgICAgaWYgayBpbiBlbnRyeToKICAgICAgICAgICAgICAgICAgICBlbnRyeVtrXSA9IF9jbGVhbihlbnRyeVtrXSkKICAgICAgICAgICAgcnVuX2RhdGVzID0gewogICAgICAgICAgICAgICAgci5ydW5faWQ6IHIucnVuX2RhdGUKICAgICAgICAgICAgICAgIGZvciByIGluIHMuZXhlY3V0ZSgKICAgICAgICAgICAgICAgICAgICBzZWxlY3QoZGIuc2NyZWVuX3J1bnMuYy5ydW5faWQsIGRiLnNjcmVlbl9ydW5zLmMucnVuX2RhdGUpCiAgICAgICAgICAgICAgICApLmFsbCgpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZXZhbHMgPSBbXQogICAgICAgICAgICBmb3IgciBpbiBzLmV4ZWN1dGUoCiAgICAgICAgICAgICAgICBzZWxlY3QoZGIuZGFpbHlfZXZhbHVhdGlvbnMpLndoZXJlKAogICAgICAgICAgICAgICAgICAgIGRiLmRhaWx5X2V2YWx1YXRpb25zLmMudGlja2VyID09IHRpY2tlcgogICAgICAgICAgICAgICAgKQogICAgICAgICAgICApLm1hcHBpbmdzKCkuYWxsKCk6CiAgICAgICAgICAgICAgICBkID0gZGljdChyKQogICAgICAgICAgICAgICAgZFsicnVuX2RhdGUiXSA9IHJ1bl9kYXRlcy5nZXQoZFsicnVuX2lkIl0pCiAgICAgICAgICAgICAgICBldmFscy5hcHBlbmQoZCkKICAgICAgICAgICAgZXZhbHMuc29ydChrZXk9bGFtYmRhIGQ6IGRbInJ1bl9kYXRlIl0gb3IgIiIpCiAgICAgICAgICAgIGV2ZW50cyA9IFtdCiAgICAgICAgICAgIGZvciByIGluIHMuZXhlY3V0ZSgKICAgICAgICAgICAgICAgIHNlbGVjdChkYi5zdGF0dXNfZXZlbnRzKQogICAgICAgICAgICAgICAgLndoZXJlKGRiLnN0YXR1c19ldmVudHMuYy50aWNrZXIgPT0gdGlja2VyKQogICAgICAgICAgICAgICAgLm9yZGVyX2J5KGRiLnN0YXR1c19ldmVudHMuYy5ldmVudF9kYXRlLAogICAgICAgICAgICAgICAgICAgICAgICAgIGRiLnN0YXR1c19ldmVudHMuYy5pZCkKICAgICAgICAgICAgKS5tYXBwaW5ncygpLmFsbCgpOgogICAgICAgICAgICAgICAgZXYgPSBkaWN0KHIpCiAgICAgICAgICAgICAgICBldlsicmVhc29uIl0gPSBfY2xlYW4oZXYuZ2V0KCJyZWFzb24iKSkKICAgICAgICAgICAgICAgIGV2ZW50cy5hcHBlbmQoZXYpCiAgICBleGNlcHQgRXhjZXB0aW9uOgogICAgICAgIHJldHVybiBIVE1MUmVzcG9uc2UoIjxoMT5MZWRnZXIgdW5hdmFpbGFibGU8L2gxPiIsIHN0YXR1c19jb2RlPTUwMykKICAgIGN0eCA9IF9iYXNlX2NvbnRleHQocmVxdWVzdCwgbGF0ZXN0LCAwKQogICAgY2hlY2tzID0gX2NyaXRlcmlvbl9jaGVja3MoZW50cnkpCiAgICBpZiBldmFsczogICMgY3VycmVudCBtYXJrZXQgY2FwIGZyb20gdGhlIGxhdGVzdCBldmFsdWF0aW9uCiAgICAgICAgY2hlY2tzWy0xXSA9ICgiTWFya2V0IGNhcCIsIGZtdF9tb25leShlbnRyeVsiZmxhZ19tY2FwIl0pLAogICAgICAgICAgICAgICAgICAgICAgZm10X21vbmV5KGV2YWxzWy0xXVsibWNhcCJdKSwgTm9uZSkKICAgIGN0eC51cGRhdGUoCiAgICAgICAgZW50cnk9ZW50cnksCiAgICAgICAgY2hlY2tzPWNoZWNrcywKICAgICAgICBldmFscz1ldmFscywKICAgICAgICBldmVudHM9ZXZlbnRzLAogICAgICAgIHNwYXJrPV9zcGFya2xpbmUoZXZhbHMpLAogICAgICAgIGRheXNfZmxhZ2dlZD0oCiAgICAgICAgICAgIGRheXNfYmV0d2VlbihlbnRyeVsiZmlyc3RfZmxhZ2dlZF9kYXRlIl0sIGxhdGVzdFsicnVuX2RhdGUiXSkKICAgICAgICAgICAgaWYgbGF0ZXN0IGVsc2UgTm9uZQogICAgICAgICksCiAgICApCiAgICByZXR1cm4gdGVtcGxhdGVzLlRlbXBsYXRlUmVzcG9uc2UocmVxdWVzdCwgInN0b2NrLmh0bWwiLCBjdHgpCg==
+"""PreRun web app — three server-rendered views over the ledger.
+
+Boot contract (SPEC §9, written after the old app's exit-3 deaths):
+this module makes ZERO external calls at import or startup — no database
+connection, no migrations, no fetches. The database is touched lazily,
+per request, and if the store is missing or empty the pages render an
+empty state instead of crashing. All external work lives in the refresh
+job (app/refresh.py), which this process never imports.
+"""
+
+from datetime import date, datetime
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy import select
+
+from . import config, criteria, db
+
+BASE = Path(__file__).resolve().parent
+
+app = FastAPI(title=config.PRODUCT_NAME)
+app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+templates = Jinja2Templates(directory=BASE / "templates")
+
+
+# ------------------------------------------------------------ formatting --
+
+def fmt_price(v):
+    return "-" if v is None else f"${v:,.2f}"
+
+
+def fmt_pct(v):
+    return "-" if v is None else f"{v * 100:+.1f}%"
+
+
+def fmt_x(v):
+    return "-" if v is None else f"{v:.2f}x"
+
+
+def fmt_money(v):
+    """Dollars -> $1.23B / $617.0M / $47.2M."""
+    if v is None:
+        return "-"
+    a = abs(v)
+    if a >= 1e9:
+        return f"${v / 1e9:,.2f}B"
+    if a >= 1e6:
+        return f"${v / 1e6:,.1f}M"
+    return f"${v:,.0f}"
+
+
+def fmt_date(iso):
+    if not iso:
+        return "-"
+    try:
+        return datetime.strptime(iso[:10], "%Y-%m-%d").strftime("%b %d, %Y")
+    except ValueError:
+        return iso
+
+
+def days_between(a, b):
+    try:
+        d1 = date.fromisoformat(a[:10])
+        d2 = date.fromisoformat(b[:10])
+        return (d2 - d1).days
+    except (ValueError, TypeError):
+        return None
+
+
+for _name, _fn in {
+    "price": fmt_price,
+    "pct": fmt_pct,
+    "x": fmt_x,
+    "money": fmt_money,
+    "datefmt": fmt_date,
+}.items():
+    templates.env.filters[_name] = _fn
+
+
+# ------------------------------------------------------------------ data --
+
+def _latest_run(s):
+    row = s.execute(
+        select(db.screen_runs)
+        .where(db.screen_runs.c.status.in_(("success", "partial")))
+        .order_by(db.screen_runs.c.run_date.desc(),
+                  db.screen_runs.c.started_at.desc())
+        .limit(1)
+    ).mappings().first()
+    return dict(row) if row else None
+
+
+def _clean(text):
+    # Rows stored before Nov 29, 2026 used an em dash in reason text.
+    # Render those with a colon instead.
+    if isinstance(text, str):
+        return text.replace(" — ", ": ")
+    return text
+
+
+def _entries(s, status=None):
+    q = select(db.ledger_entries)
+    if status:
+        q = q.where(db.ledger_entries.c.status == status)
+    q = q.order_by(db.ledger_entries.c.ticker)
+    out = []
+    for r in s.execute(q).mappings().all():
+        d = dict(r)
+        for k in ("exit_reason", "status_note"):
+            if k in d:
+                d[k] = _clean(d[k])
+        out.append(d)
+    return out
+
+
+def _base_context(request, latest_run, n_ever):
+    is_seed = bool(latest_run and latest_run["run_id"].startswith("seed-"))
+    return {
+        "request": request,
+        "product_name": config.PRODUCT_NAME,
+        "tagline": config.PRODUCT_TAGLINE,
+        "criteria_version": criteria.CRITERIA_VERSION,
+        "latest_run": latest_run,
+        "is_seed": is_seed,
+        "n_ever": n_ever,
+    }
+
+
+def _criterion_checks(e):
+    """(label, flag value, current value, current ok?) per criterion."""
+    def band(v, lo, hi):
+        return None if v is None else (lo <= v <= hi)
+
+    rows = [
+        ("Price", fmt_price(e["first_flagged_price"]),
+         fmt_price(e["current_price"]), None),
+        ("P/S (TTM)", fmt_x(e["flag_ps"]), fmt_x(e["cur_ps"]),
+         None if e["cur_ps"] is None else e["cur_ps"] < criteria.PS_MAX),
+        ("Net cash", fmt_money(e["flag_net_cash"]),
+         fmt_money(e["cur_net_cash"]),
+         None if e["cur_net_cash"] is None else e["cur_net_cash"] > 0),
+        ("Revenue growth", fmt_pct(e["flag_rev_growth"]),
+         fmt_pct(e["cur_rev_growth"]),
+         None if e["cur_rev_growth"] is None else e["cur_rev_growth"] > 0),
+        ("6M return", fmt_pct(e["flag_ret_6m"]), fmt_pct(e["cur_ret_6m"]),
+         band(e["cur_ret_6m"], criteria.RET_6M_MIN, criteria.RET_6M_MAX)),
+        ("3M return", fmt_pct(e["flag_ret_3m"]), fmt_pct(e["cur_ret_3m"]),
+         band(e["cur_ret_3m"], criteria.RET_3M_MIN, criteria.RET_3M_MAX)),
+        ("Max |monthly|", fmt_pct(e["flag_max_monthly"]),
+         fmt_pct(e["cur_max_monthly"]),
+         None if e["cur_max_monthly"] is None
+         else e["cur_max_monthly"] <= criteria.MAX_ABS_MONTHLY),
+        ("Market cap", fmt_money(e["flag_mcap"]), "-", None),
+    ]
+    return rows
+
+
+def _sparkline(evals, width=280, height=72, pad=6):
+    """Tiny inline-SVG price line from daily evaluations. None if <2 pts."""
+    pts = [(e["price"]) for e in evals if e["price"] is not None]
+    if len(pts) < 2:
+        return None
+    lo, hi = min(pts), max(pts)
+    span = (hi - lo) or 1.0
+    step = (width - 2 * pad) / (len(pts) - 1)
+    coords = []
+    for i, p in enumerate(pts):
+        x = pad + i * step
+        y = height - pad - (p - lo) / span * (height - 2 * pad)
+        coords.append(f"{x:.1f},{y:.1f}")
+    return {
+        "points": " ".join(coords),
+        "width": width,
+        "height": height,
+        "min": fmt_price(lo),
+        "max": fmt_price(hi),
+        "last_x": coords[-1].split(",")[0],
+        "last_y": coords[-1].split(",")[1],
+    }
+
+
+# ---------------------------------------------------------------- routes --
+
+@app.get("/health")
+def health():
+    # 200 whenever the process is up; data freshness lives in the UI (§9).
+    return JSONResponse({"status": "ok", "product": config.PRODUCT_NAME})
+
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request):
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            passing = _entries(s, status="passing")
+            n_ever = len(_entries(s))
+            # Current market cap lives on the latest daily evaluation.
+            run_dates = {
+                r.run_id: r.run_date
+                for r in s.execute(
+                    select(db.screen_runs.c.run_id, db.screen_runs.c.run_date)
+                ).all()
+            }
+            latest_eval = {}
+            for r in s.execute(
+                select(db.daily_evaluations)
+            ).mappings().all():
+                d = dict(r)
+                d["run_date"] = run_dates.get(d["run_id"])
+                cur = latest_eval.get(d["ticker"])
+                if cur is None or (d["run_date"] or "") >= (cur["run_date"] or ""):
+                    latest_eval[d["ticker"]] = d
+            for e in passing:
+                le = latest_eval.get(e["ticker"])
+                e["cur_mcap"] = le["mcap"] if le else None
+    except Exception:  # store missing/unreachable -> empty state, not 500
+        latest, passing, n_ever = None, [], 0
+    for e in passing:
+        e["days_flagged"] = (
+            days_between(e["first_flagged_date"], latest["run_date"])
+            if latest else None
+        )
+    ctx = _base_context(request, latest, n_ever)
+    ctx.update(passing=passing)
+    return templates.TemplateResponse(request, "index.html", ctx)
+
+
+@app.get("/ledger", response_class=HTMLResponse)
+def ledger_page(request: Request):
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            entries = _entries(s)
+    except Exception:
+        latest, entries = None, []
+    entries.sort(key=lambda e: (e["first_flagged_date"], e["ticker"]))
+    ctx = _base_context(request, latest, len(entries))
+    ctx.update(entries=entries)
+    return templates.TemplateResponse(request, "ledger.html", ctx)
+
+
+@app.get("/stock/{ticker}", response_class=HTMLResponse)
+def stock_page(request: Request, ticker: str):
+    ticker = ticker.upper()
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            row = s.execute(
+                select(db.ledger_entries).where(
+                    db.ledger_entries.c.ticker == ticker
+                )
+            ).mappings().first()
+            if row is None:
+                return HTMLResponse(
+                    f"<h1>{ticker} is not in the ledger</h1>"
+                    "<p>Only stocks that have passed the screen are "
+                    "tracked.</p>",
+                    status_code=404,
+                )
+            entry = dict(row)
+            for k in ("exit_reason", "status_note"):
+                if k in entry:
+                    entry[k] = _clean(entry[k])
+            run_dates = {
+                r.run_id: r.run_date
+                for r in s.execute(
+                    select(db.screen_runs.c.run_id, db.screen_runs.c.run_date)
+                ).all()
+            }
+            evals = []
+            for r in s.execute(
+                select(db.daily_evaluations).where(
+                    db.daily_evaluations.c.ticker == ticker
+                )
+            ).mappings().all():
+                d = dict(r)
+                d["run_date"] = run_dates.get(d["run_id"])
+                evals.append(d)
+            evals.sort(key=lambda d: d["run_date"] or "")
+            events = []
+            for r in s.execute(
+                select(db.status_events)
+                .where(db.status_events.c.ticker == ticker)
+                .order_by(db.status_events.c.event_date,
+                          db.status_events.c.id)
+            ).mappings().all():
+                ev = dict(r)
+                ev["reason"] = _clean(ev.get("reason"))
+                events.append(ev)
+    except Exception:
+        return HTMLResponse("<h1>Ledger unavailable</h1>", status_code=503)
+    ctx = _base_context(request, latest, 0)
+    checks = _criterion_checks(entry)
+    if evals:  # current market cap from the latest evaluation
+        checks[-1] = ("Market cap", fmt_money(entry["flag_mcap"]),
+                      fmt_money(evals[-1]["mcap"]), None)
+    ctx.update(
+        entry=entry,
+        checks=checks,
+        evals=evals,
+        events=events,
+        spark=_sparkline(evals),
+        days_flagged=(
+            days_between(entry["first_flagged_date"], latest["run_date"])
+            if latest else None
+        ),
+    )
+    return templates.TemplateResponse(request, "stock.html", ctx)

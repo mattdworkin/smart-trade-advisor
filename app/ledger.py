@@ -1,1 +1,341 @@
-IiIiTGVkZ2VyIGxvZ2ljOiBob3cgYSBzY3JlZW4gcnVuJ3MgZXZhbHVhdGlvbnMgbW92ZSB0aWNrZXJzIHRocm91Z2ggdGhlCmxlZGdlciAoU1BFQyDCpzUpLiBTaGFyZWQgYnkgdGhlIHNlZWQgaW1wb3J0IChhcHAvc2VlZC5weSkgYW5kIHRoZSBsaXZlCnJlZnJlc2ggKGFwcC9yZWZyZXNoLnB5KSBzbyBoaXN0b3J5IGlzIGNvbXB1dGVkIG9uZSB3YXksIGZvcmV2ZXIuCgpDb3JlIHJ1bGVzIGltcGxlbWVudGVkIGhlcmU6Ci0gQSB0aWNrZXIgZW50ZXJzIHRoZSBsZWRnZXIgdGhlIGZpcnN0IHRpbWUgaXQgUEFTU0VTLCB3aXRoIGFuIGltbXV0YWJsZQogIGZsYWcgc25hcHNob3QgYW5kIGEgYGZsYWdnZWRgIGV2ZW50LgotIFBhc3MgYWZ0ZXIgZHJvcG91dCAtPiBgcmVlbnRlcmVkYCBldmVudCwgZXhpdCBmaWVsZHMgY2xlYXJlZC4KLSBGYWlsIHdpdGggYXQgbGVhc3Qgb25lIFJFQUwgY3JpdGVyaW9uIGZhaWx1cmUgLT4gZHJvcG91dCAoYGV4aXRlZGAKICBldmVudCkuIFRoZSBleGl0IHJlYXNvbiBpcyB0aGUgZmlyc3QgcmVhbCBmYWlsdXJlIGluIHRoZSBmaXhlZCBwcmlvcml0eQogIG9yZGVyIFAvUyAtPiBuZXQgY2FzaCAtPiByZXZlbnVlIGdyb3d0aCAtPiA2TSBiYW5kIC0+IDNNIGJhbmQgLT4KICBtb250aGx5IGNhcCAtPiBkb21pY2lsZS91bml2ZXJzZSwgcmVuZGVyZWQgd2l0aCB2YWx1ZSB2cyB0aHJlc2hvbGQuCi0gRmFpbCB3aXRoIE9OTFkgZGF0YS11bmF2YWlsYWJsZSByZWFzb25zICgiUC9TIHVuYXZhaWxhYmxlIiwgIm5vIHByaWNlCiAgZGF0YSIsIC4uLikgaXMgTk9UIGEgZHJvcG91dDogc3RhdHVzIGRvZXMgbm90IGNoYW5nZSwgY3VycmVudCBtZXRyaWNzCiAgYXJlIG5vdCBvdmVyd3JpdHRlbiwgbGFzdF9ldmFsdWF0ZWRfZGF0ZSBkb2VzIG5vdCBhZHZhbmNlLiBBIGRhdGEgZ2FwCiAgbXVzdCBuZXZlciByZWFkIGFzICJ0aGVzaXMgY2hhbmdlZCIgKFNQRUMgwqc1IHJ1bGUgNSkuCi0gQWJzZW50IGZyb20gYSBydW4ncyBvdXRwdXQgZW50aXJlbHk6IGFsc28gbm90IGEgZHJvcG91dC4gSWYgYSBwYXNzaW5nCiAgdGlja2VyIHN0YXlzIHVuZXZhbHVhdGVkIHRocm91Z2ggdGhlIGxhdGVzdCBydW4sIGZpbmFsaXplX3N0YXR1c2VzKCkKICBtYXJrcyBpdCBgdW5ldmFsdWF0ZWRgIChzdGFsZSkg4oCUIHZpc2libHkgZGlmZmVyZW50IGZyb20gYGRyb3BwZWRfb3V0YC4KLSBleGl0X3JlYXNvbiAvIGV4aXRfZGF0ZSByZWNvcmQgdGhlIGV4aXQgRVZFTlQgKHdoYXQga25vY2tlZCBpdCBvdXQgd2hlbgogIGl0IGxlZnQpOyBsYXRlciBkcmlmdCBpcyB2aXNpYmxlIGluIGN1cl8qIG1ldHJpY3MgYW5kIGRhaWx5X2V2YWx1YXRpb25zLgoiIiIKCmltcG9ydCBqc29uCmltcG9ydCByZQpmcm9tIGRhdGV0aW1lIGltcG9ydCBkYXRldGltZSwgdGltZXpvbmUKCmZyb20gc3FsYWxjaGVteSBpbXBvcnQgZnVuYywgc2VsZWN0Cgpmcm9tIC4gaW1wb3J0IGRiCmZyb20gLmNyaXRlcmlhIGltcG9ydCBDUklURVJJQV9WRVJTSU9OCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0gcmVhc29ucyAtLQoKX0RBVEFfTUFSS0VSUyA9ICgidW5hdmFpbGFibGUiLCAiaW5zdWZmaWNpZW50IikKCgpkZWYgaXNfZGF0YV9yZWFzb24ocmVhc29uOiBzdHIpIC0+IGJvb2w6CiAgICAiIiJUcnVlIHdoZW4gYSBmYWlsIHJlYXNvbiBtZWFucyAnY291bGQgbm90IGV2YWx1YXRlJywgbm90ICdmYWlsZWQnLgoKICAgIE1pcnJvcnMgdGhlIGJ1Y2tldGluZyBpbiBzY3JlZW4ucHkncyBzdW1tYXJ5OiByZWFzb25zIGNvbnRhaW5pbmcKICAgICd1bmF2YWlsYWJsZScsIHN0YXJ0aW5nIGEgJ25vIC4uLicgcGhyYXNlICgnbm8gcHJpY2UgZGF0YScsCiAgICAnbm8gWWFob28gaW5mbycpLCBvciAnaW5zdWZmaWNpZW50IHByaWNlIGhpc3RvcnknIGFyZSBkYXRhIGZhaWx1cmVzLgogICAgIiIiCiAgICByID0gcmVhc29uLnN0cmlwKCkubG93ZXIoKQogICAgcmV0dXJuICgKICAgICAgICBhbnkobSBpbiByIGZvciBtIGluIF9EQVRBX01BUktFUlMpCiAgICAgICAgb3Igci5zdGFydHN3aXRoKCJubyAiKQogICAgICAgIG9yICIgbm8gIiBpbiByCiAgICApCgoKZGVmIGNsYXNzaWZ5KHJlYXNvbnMpOgogICAgIiIiU3BsaXQgcmF3IGZhaWwgcmVhc29ucyBpbnRvIChyZWFsX2ZhaWx1cmVzLCBkYXRhX2ZhaWx1cmVzKS4iIiIKICAgIHJlYWwsIGRhdGEgPSBbXSwgW10KICAgIGZvciByIGluIHJlYXNvbnMgb3IgW106CiAgICAgICAgKGRhdGEgaWYgaXNfZGF0YV9yZWFzb24ocikgZWxzZSByZWFsKS5hcHBlbmQocikKICAgIHJldHVybiByZWFsLCBkYXRhCgoKX1BSSU9SSVRZID0gWwogICAgKCJwcyIsIGxhbWJkYSByOiByLnN0YXJ0c3dpdGgoIlAvUyIpKSwKICAgICgibmV0X2Nhc2giLCBsYW1iZGEgcjogci5zdGFydHN3aXRoKCJuZXQgZGVidCIpKSwKICAgICgicmV2X2dyb3d0aCIsIGxhbWJkYSByOiByLnN0YXJ0c3dpdGgoInJldmVudWUgZ3Jvd3RoIikpLAogICAgKCJyZXRfNm0iLCBsYW1iZGEgcjogIjZNIHJldHVybiIgaW4gciksCiAgICAoInJldF8zbSIsIGxhbWJkYSByOiAiM00gcmV0dXJuIiBpbiByKSwKICAgICgibW9udGhseSIsIGxhbWJkYSByOiAibW9udGhseSIgaW4gciksCiAgICAoInVuaXZlcnNlIiwgbGFtYmRhIHI6IHIuc3RhcnRzd2l0aCgiZm9yZWlnbiIpKSwKXQoKCmRlZiBwcmltYXJ5X3JlYXNvbihyZWFsX3JlYXNvbnMpOgogICAgIiIiRmlyc3QgcmVhbCBmYWlsdXJlIGluIHRoZSBTUEVDIMKnNSBwcmlvcml0eSBvcmRlciAob3IgTm9uZSkuIiIiCiAgICBmb3IgXywgbWF0Y2ggaW4gX1BSSU9SSVRZOgogICAgICAgIGZvciByIGluIHJlYWxfcmVhc29uczoKICAgICAgICAgICAgaWYgbWF0Y2gocik6CiAgICAgICAgICAgICAgICByZXR1cm4gcgogICAgcmV0dXJuIHJlYWxfcmVhc29uc1swXSBpZiByZWFsX3JlYXNvbnMgZWxzZSBOb25lCgoKX1BDVCA9IHJlLmNvbXBpbGUociIoWystXT9cZCsoPzpcLlxkKyk/KSUiKQoKCmRlZiBkaXNwbGF5X3JlYXNvbihyYXc6IHN0cikgLT4gc3RyOgogICAgIiIiUmVuZGVyIGEgcmF3IHNjcmVlbmVyIGZhaWwgcmVhc29uIGFzIGEgcGxhaW4gdmFsdWUtdnMtdGhyZXNob2xkIGxpbmUuIiIiCiAgICBpZiByYXcgaXMgTm9uZToKICAgICAgICByZXR1cm4gIiIKICAgIG0gPSBfUENULnNlYXJjaChyYXcpCiAgICBwY3QgPSBtLmdyb3VwKDApIGlmIG0gZWxzZSBOb25lCiAgICBpZiAiNk0gcmV0dXJuIiBpbiByYXcgYW5kIHBjdDoKICAgICAgICB2YWwgPSBmbG9hdChwY3QucnN0cmlwKCIlIikpCiAgICAgICAgaWYgdmFsID4gMDoKICAgICAgICAgICAgcmV0dXJuIGYiNk0gcmV0dXJuIHtwY3R9OiByYW4gcGFzdCB0aGUgKzMwJSBjYXAiCiAgICAgICAgcmV0dXJuIGYiNk0gcmV0dXJuIHtwY3R9OiBmZWxsIHRocm91Z2ggdGhlIC0xMCUgZmxvb3IiCiAgICBpZiAiM00gcmV0dXJuIiBpbiByYXcgYW5kIHBjdDoKICAgICAgICB2YWwgPSBmbG9hdChwY3QucnN0cmlwKCIlIikpCiAgICAgICAgaWYgdmFsID4gMDoKICAgICAgICAgICAgcmV0dXJuIGYiM00gcmV0dXJuIHtwY3R9OiByYW4gcGFzdCB0aGUgKzIwJSBjYXAiCiAgICAgICAgcmV0dXJuIGYiM00gcmV0dXJuIHtwY3R9OiBmZWxsIHRocm91Z2ggdGhlIC01JSBmbG9vciIKICAgIGlmIHJhdy5zdGFydHN3aXRoKCJQL1MiKToKICAgICAgICBtMiA9IHJlLnNlYXJjaChyIlAvU1xzKyhcZCsoPzpcLlxkKyk/KXgiLCByYXcpCiAgICAgICAgaWYgbTI6CiAgICAgICAgICAgIHJldHVybiBmIlAvUyByb3NlIHRvIHttMi5ncm91cCgxKX14IChjYXAgMi4weCkiCiAgICAgICAgcmV0dXJuIHJhdwogICAgaWYgcmF3LnN0YXJ0c3dpdGgoInJldmVudWUgZ3Jvd3RoIikgYW5kIHBjdDoKICAgICAgICByZXR1cm4gZiJSZXZlbnVlIGdyb3d0aCB0dXJuZWQgbmVnYXRpdmUgKHtwY3R9KSIKICAgIGlmICJtb250aGx5IiBpbiByYXcgYW5kIHBjdDoKICAgICAgICByZXR1cm4gZiJNb250aGx5IG1vdmUge3BjdH06IG92ZXIgdGhlIDE1JSBjYXAiCiAgICAjIG5ldCBkZWJ0IGFuZCBhbnl0aGluZyBlbHNlOiB0aGUgcmF3IHN0cmluZyBhbHJlYWR5IG5hbWVzIHZhbHVlcy4KICAgIHJldHVybiByYXcKCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0gaGVscGVycyAtLQoKZGVmIF9ub3coKToKICAgIHJldHVybiBkYXRldGltZS5ub3codGltZXpvbmUudXRjKS5pc29mb3JtYXQodGltZXNwZWM9InNlY29uZHMiKQoKCmRlZiBfZih2KToKICAgICIiIkNvZXJjZSBudW1weS9Ob25lIG51bWVyaWNzIHRvIHBsYWluIGZsb2F0LW9yLU5vbmUuIiIiCiAgICBpZiB2IGlzIE5vbmU6CiAgICAgICAgcmV0dXJuIE5vbmUKICAgIHRyeToKICAgICAgICBmID0gZmxvYXQodikKICAgIGV4Y2VwdCAoVHlwZUVycm9yLCBWYWx1ZUVycm9yKToKICAgICAgICByZXR1cm4gTm9uZQogICAgcmV0dXJuIE5vbmUgaWYgZiAhPSBmIGVsc2UgZiAgIyBOYU4gLT4gTm9uZQoKCmRlZiBfbWV0cmljcyhyZXMpOgogICAgcmV0dXJuIHsKICAgICAgICAicHJpY2UiOiBfZihyZXMuZ2V0KCJwcmljZSIpKSwKICAgICAgICAicHNfdHRtIjogX2YocmVzLmdldCgicHNfdHRtIikpLAogICAgICAgICJuZXRfY2FzaCI6IF9mKHJlcy5nZXQoIm5ldF9jYXNoIikpLAogICAgICAgICJyZXZfZ3Jvd3RoIjogX2YocmVzLmdldCgicmV2X2dyb3d0aCIpKSwKICAgICAgICAicmV0XzZtIjogX2YocmVzLmdldCgicmV0XzZtIikpLAogICAgICAgICJyZXRfM20iOiBfZihyZXMuZ2V0KCJyZXRfM20iKSksCiAgICAgICAgIm1heF9hYnNfbW9udGhseSI6IF9mKHJlcy5nZXQoIm1heF9hYnNfbW9udGhseSIpKSwKICAgICAgICAibWNhcCI6IF9mKHJlcy5nZXQoIm1jYXAiKSksCiAgICB9CgoKZGVmIF9hZGRfZXZlbnQoY29ubiwgdGlja2VyLCBldmVudF9kYXRlLCBldmVudF90eXBlLCBwcmljZSwgcmVhc29uKToKICAgIG5leHRfaWQgPSBjb25uLmV4ZWN1dGUoCiAgICAgICAgc2VsZWN0KGZ1bmMuY29hbGVzY2UoZnVuYy5tYXgoZGIuc3RhdHVzX2V2ZW50cy5jLmlkKSwgMCkpCiAgICApLnNjYWxhcl9vbmUoKQogICAgY29ubi5leGVjdXRlKAogICAgICAgIGRiLnN0YXR1c19ldmVudHMuaW5zZXJ0KCkudmFsdWVzKAogICAgICAgICAgICBpZD1uZXh0X2lkICsgMSwKICAgICAgICAgICAgdGlja2VyPXRpY2tlciwKICAgICAgICAgICAgZXZlbnRfZGF0ZT1ldmVudF9kYXRlLAogICAgICAgICAgICBldmVudF90eXBlPWV2ZW50X3R5cGUsCiAgICAgICAgICAgIHByaWNlX2F0X2V2ZW50PXByaWNlLAogICAgICAgICAgICByZWFzb249cmVhc29uLAogICAgICAgICAgICBjcml0ZXJpYV92ZXJzaW9uPUNSSVRFUklBX1ZFUlNJT04sCiAgICAgICAgKQogICAgKQoKCmRlZiBnZXRfZW50cnkoY29ubiwgdGlja2VyKToKICAgIHJvdyA9IGNvbm4uZXhlY3V0ZSgKICAgICAgICBzZWxlY3QoZGIubGVkZ2VyX2VudHJpZXMpLndoZXJlKGRiLmxlZGdlcl9lbnRyaWVzLmMudGlja2VyID09IHRpY2tlcikKICAgICkubWFwcGluZ3MoKS5maXJzdCgpCiAgICByZXR1cm4gZGljdChyb3cpIGlmIHJvdyBlbHNlIE5vbmUKCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIG1haW4gbG9naWMgLS0KCmRlZiBhcHBseV9ldmFsdWF0aW9uKGNvbm4sIHJ1bl9pZCwgcnVuX2RhdGUsIHJlcyk6CiAgICAiIiJBcHBseSBvbmUgdGlja2VyJ3MgZXZhbHVhdGlvbiBmcm9tIG9uZSBydW4gdG8gdGhlIGxlZGdlci4KCiAgICBgcmVzYCBpcyBhIHNjcmVlbi5weS1zdHlsZSByZXN1bHQgZGljdCwgb3IgTm9uZSB3aGVuIHRoZSB0aWNrZXIgd2FzCiAgICBhYnNlbnQgZnJvbSB0aGUgcnVuIG91dHB1dCBlbnRpcmVseS4gUmV0dXJucyBhbiBvdXRjb21lIHN0cmluZy4KICAgIENhbGxlcnMgb3duIHRoZSB0cmFuc2FjdGlvbi4KICAgICIiIgogICAgdGlja2VyID0gcmVzWyJ0aWNrZXIiXSBpZiByZXMgZWxzZSBOb25lCiAgICBpZiByZXMgaXMgTm9uZToKICAgICAgICByZXR1cm4gImFic2VudCIgICMgbm8gZXZhbHVhdGlvbiwgbm8gc3RhdGUgY2hhbmdlIChkYXRhLWdhcCBydWxlKQoKICAgIGVudHJ5ID0gZ2V0X2VudHJ5KGNvbm4sIHRpY2tlcikKICAgIG1ldHMgPSBfbWV0cmljcyhyZXMpCiAgICByZWFzb25zID0gbGlzdChyZXMuZ2V0KCJmYWlsX3JlYXNvbnMiKSBvciBbXSkKICAgIHBhc3NlZCA9IGJvb2wocmVzLmdldCgicGFzcyIpKQogICAgcmVhbF9yZWFzb25zLCBfZGF0YV9yZWFzb25zID0gY2xhc3NpZnkocmVhc29ucykKCiAgICAjIFRoZSBldmFsdWF0aW9uIGl0c2VsZiBpcyBhbHdheXMgcmVjb3JkZWQgKGF1ZGl0YWJsZSBoaXN0b3J5KS4KICAgICMgKCdwYXNzJyBpcyBhIFB5dGhvbiBrZXl3b3JkLCBzbyBpdCBnb2VzIGluIHZpYSBhIGRpY3QuKQogICAgZXZhbF92YWx1ZXMgPSB7CiAgICAgICAgInJ1bl9pZCI6IHJ1bl9pZCwKICAgICAgICAidGlja2VyIjogdGlja2VyLAogICAgICAgICJwcmljZSI6IG1ldHNbInByaWNlIl0sCiAgICAgICAgInBzX3R0bSI6IG1ldHNbInBzX3R0bSJdLAogICAgICAgICJuZXRfY2FzaCI6IG1ldHNbIm5ldF9jYXNoIl0sCiAgICAgICAgInJldl9ncm93dGgiOiBtZXRzWyJyZXZfZ3Jvd3RoIl0sCiAgICAgICAgInJldF82bSI6IG1ldHNbInJldF82bSJdLAogICAgICAgICJyZXRfM20iOiBtZXRzWyJyZXRfM20iXSwKICAgICAgICAibWF4X2Fic19tb250aGx5IjogbWV0c1sibWF4X2Fic19tb250aGx5Il0sCiAgICAgICAgIm1jYXAiOiBtZXRzWyJtY2FwIl0sCiAgICAgICAgInBhc3MiOiAxIGlmIHBhc3NlZCBlbHNlIDAsCiAgICAgICAgImZhaWxfcmVhc29ucyI6IGpzb24uZHVtcHMocmVhc29ucyksCiAgICAgICAgImNyaXRlcmlhX3ZlcnNpb24iOiBDUklURVJJQV9WRVJTSU9OLAogICAgfQogICAgY29ubi5leGVjdXRlKGRiLmRhaWx5X2V2YWx1YXRpb25zLmluc2VydCgpLnZhbHVlcygqKmV2YWxfdmFsdWVzKSkKCiAgICBpZiBlbnRyeSBpcyBOb25lOgogICAgICAgIGlmIG5vdCBwYXNzZWQ6CiAgICAgICAgICAgIHJldHVybiAibm90X2xlZGdlciIgICMgbmV2ZXIgcGFzc2VkIC0+IG5vdCB0cmFja2VkICh5ZXQpCiAgICAgICAgY29ubi5leGVjdXRlKAogICAgICAgICAgICBkYi5sZWRnZXJfZW50cmllcy5pbnNlcnQoKS52YWx1ZXMoCiAgICAgICAgICAgICAgICB0aWNrZXI9dGlja2VyLAogICAgICAgICAgICAgICAgY29tcGFueV9uYW1lPXJlcy5nZXQoIm5hbWUiKSwKICAgICAgICAgICAgICAgIGZpcnN0X2ZsYWdnZWRfZGF0ZT1ydW5fZGF0ZSwKICAgICAgICAgICAgICAgIGZpcnN0X2ZsYWdnZWRfcHJpY2U9bWV0c1sicHJpY2UiXSwKICAgICAgICAgICAgICAgIGZsYWdfcHM9bWV0c1sicHNfdHRtIl0sCiAgICAgICAgICAgICAgICBmbGFnX25ldF9jYXNoPW1ldHNbIm5ldF9jYXNoIl0sCiAgICAgICAgICAgICAgICBmbGFnX3Jldl9ncm93dGg9bWV0c1sicmV2X2dyb3d0aCJdLAogICAgICAgICAgICAgICAgZmxhZ19yZXRfNm09bWV0c1sicmV0XzZtIl0sCiAgICAgICAgICAgICAgICBmbGFnX3JldF8zbT1tZXRzWyJyZXRfM20iXSwKICAgICAgICAgICAgICAgIGZsYWdfbWF4X21vbnRobHk9bWV0c1sibWF4X2Fic19tb250aGx5Il0sCiAgICAgICAgICAgICAgICBmbGFnX21jYXA9bWV0c1sibWNhcCJdLAogICAgICAgICAgICAgICAgZmxhZ19yZXZfbWV0aG9kPXJlcy5nZXQoInJldl9tZXRob2QiKSwKICAgICAgICAgICAgICAgIGZsYWdfY3JpdGVyaWFfdmVyc2lvbj1DUklURVJJQV9WRVJTSU9OLAogICAgICAgICAgICAgICAgc3RhdHVzPSJwYXNzaW5nIiwKICAgICAgICAgICAgICAgIHN0YXR1c19ub3RlPU5vbmUsCiAgICAgICAgICAgICAgICBsYXN0X3Bhc3NfZGF0ZT1ydW5fZGF0ZSwKICAgICAgICAgICAgICAgIGxhc3RfZXZhbHVhdGVkX2RhdGU9cnVuX2RhdGUsCiAgICAgICAgICAgICAgICBleGl0X2RhdGU9Tm9uZSwKICAgICAgICAgICAgICAgIGV4aXRfcmVhc29uPU5vbmUsCiAgICAgICAgICAgICAgICBleGl0X3JlYXNvbnNfcmF3PU5vbmUsCiAgICAgICAgICAgICAgICBjdXJyZW50X3ByaWNlPW1ldHNbInByaWNlIl0sCiAgICAgICAgICAgICAgICBwY3Rfc2luY2VfZmxhZz0wLjAgaWYgbWV0c1sicHJpY2UiXSBlbHNlIE5vbmUsCiAgICAgICAgICAgICAgICBjdXJfcHM9bWV0c1sicHNfdHRtIl0sCiAgICAgICAgICAgICAgICBjdXJfbmV0X2Nhc2g9bWV0c1sibmV0X2Nhc2giXSwKICAgICAgICAgICAgICAgIGN1cl9yZXZfZ3Jvd3RoPW1ldHNbInJldl9ncm93dGgiXSwKICAgICAgICAgICAgICAgIGN1cl9yZXRfNm09bWV0c1sicmV0XzZtIl0sCiAgICAgICAgICAgICAgICBjdXJfcmV0XzNtPW1ldHNbInJldF8zbSJdLAogICAgICAgICAgICAgICAgY3VyX21heF9tb250aGx5PW1ldHNbIm1heF9hYnNfbW9udGhseSJdLAogICAgICAgICAgICAgICAgdXBkYXRlZF9hdD1fbm93KCksCiAgICAgICAgICAgICkKICAgICAgICApCiAgICAgICAgX2FkZF9ldmVudChjb25uLCB0aWNrZXIsIHJ1bl9kYXRlLCAiZmxhZ2dlZCIsIG1ldHNbInByaWNlIl0sIE5vbmUpCiAgICAgICAgcmV0dXJuICJmbGFnZ2VkIgoKICAgIHVwZGF0ZXMgPSB7InVwZGF0ZWRfYXQiOiBfbm93KCl9CgogICAgIyBQcmljZSBmcmVzaG5lc3M6IGEga25vd24gcHJpY2UgYWx3YXlzIHJlZnJlc2hlcyAlIHNpbmNlIGZsYWcuCiAgICBpZiBtZXRzWyJwcmljZSJdIGlzIG5vdCBOb25lIGFuZCBlbnRyeVsiZmlyc3RfZmxhZ2dlZF9wcmljZSJdOgogICAgICAgIHVwZGF0ZXNbImN1cnJlbnRfcHJpY2UiXSA9IG1ldHNbInByaWNlIl0KICAgICAgICB1cGRhdGVzWyJwY3Rfc2luY2VfZmxhZyJdID0gKAogICAgICAgICAgICBtZXRzWyJwcmljZSJdIC8gZW50cnlbImZpcnN0X2ZsYWdnZWRfcHJpY2UiXSAtIDEKICAgICAgICApCgogICAgaWYgcGFzc2VkOgogICAgICAgIHVwZGF0ZXMudXBkYXRlKAogICAgICAgICAgICBjdXJfcHM9bWV0c1sicHNfdHRtIl0sCiAgICAgICAgICAgIGN1cl9uZXRfY2FzaD1tZXRzWyJuZXRfY2FzaCJdLAogICAgICAgICAgICBjdXJfcmV2X2dyb3d0aD1tZXRzWyJyZXZfZ3Jvd3RoIl0sCiAgICAgICAgICAgIGN1cl9yZXRfNm09bWV0c1sicmV0XzZtIl0sCiAgICAgICAgICAgIGN1cl9yZXRfM209bWV0c1sicmV0XzNtIl0sCiAgICAgICAgICAgIGN1cl9tYXhfbW9udGhseT1tZXRzWyJtYXhfYWJzX21vbnRobHkiXSwKICAgICAgICAgICAgbGFzdF9wYXNzX2RhdGU9cnVuX2RhdGUsCiAgICAgICAgICAgIGxhc3RfZXZhbHVhdGVkX2RhdGU9cnVuX2RhdGUsCiAgICAgICAgKQogICAgICAgIGlmIGVudHJ5WyJzdGF0dXMiXSA9PSAiZHJvcHBlZF9vdXQiOgogICAgICAgICAgICB1cGRhdGVzLnVwZGF0ZShzdGF0dXM9InBhc3NpbmciLCBzdGF0dXNfbm90ZT1Ob25lLAogICAgICAgICAgICAgICAgICAgICAgICAgICBleGl0X2RhdGU9Tm9uZSwgZXhpdF9yZWFzb249Tm9uZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgZXhpdF9yZWFzb25zX3Jhdz1Ob25lKQogICAgICAgICAgICBfYWRkX2V2ZW50KGNvbm4sIHRpY2tlciwgcnVuX2RhdGUsICJyZWVudGVyZWQiLAogICAgICAgICAgICAgICAgICAgICAgIG1ldHNbInByaWNlIl0sIE5vbmUpCiAgICAgICAgICAgIG91dGNvbWUgPSAicmVlbnRlcmVkIgogICAgICAgIGVsaWYgZW50cnlbInN0YXR1cyJdID09ICJ1bmV2YWx1YXRlZCI6CiAgICAgICAgICAgIHVwZGF0ZXMudXBkYXRlKHN0YXR1cz0icGFzc2luZyIsIHN0YXR1c19ub3RlPU5vbmUpCiAgICAgICAgICAgIG91dGNvbWUgPSAicmVldmFsdWF0ZWRfcGFzc2luZyIKICAgICAgICBlbHNlOgogICAgICAgICAgICBvdXRjb21lID0gInN0aWxsX3Bhc3NpbmciCiAgICBlbGlmIHJlYWxfcmVhc29uczoKICAgICAgICAjIEEgZ2VudWluZSBjcml0ZXJpb24gZmFpbHVyZSDigJQgdGhlIG9ubHkgcGF0aCB0aGF0IG1vdmVzIHN0YXR1cyBvdXQuCiAgICAgICAgdXBkYXRlcy51cGRhdGUoCiAgICAgICAgICAgIGN1cl9wcz1tZXRzWyJwc190dG0iXSwKICAgICAgICAgICAgY3VyX25ldF9jYXNoPW1ldHNbIm5ldF9jYXNoIl0sCiAgICAgICAgICAgIGN1cl9yZXZfZ3Jvd3RoPW1ldHNbInJldl9ncm93dGgiXSwKICAgICAgICAgICAgY3VyX3JldF82bT1tZXRzWyJyZXRfNm0iXSwKICAgICAgICAgICAgY3VyX3JldF8zbT1tZXRzWyJyZXRfM20iXSwKICAgICAgICAgICAgY3VyX21heF9tb250aGx5PW1ldHNbIm1heF9hYnNfbW9udGhseSJdLAogICAgICAgICAgICBsYXN0X2V2YWx1YXRlZF9kYXRlPXJ1bl9kYXRlLAogICAgICAgICkKICAgICAgICBpZiBlbnRyeVsic3RhdHVzIl0gaW4gKCJwYXNzaW5nIiwgInVuZXZhbHVhdGVkIik6CiAgICAgICAgICAgIHJlYXNvbiA9IGRpc3BsYXlfcmVhc29uKHByaW1hcnlfcmVhc29uKHJlYWxfcmVhc29ucykpCiAgICAgICAgICAgIHVwZGF0ZXMudXBkYXRlKAogICAgICAgICAgICAgICAgc3RhdHVzPSJkcm9wcGVkX291dCIsCiAgICAgICAgICAgICAgICBzdGF0dXNfbm90ZT1Ob25lLAogICAgICAgICAgICAgICAgZXhpdF9kYXRlPXJ1bl9kYXRlLAogICAgICAgICAgICAgICAgZXhpdF9yZWFzb249cmVhc29uLAogICAgICAgICAgICAgICAgZXhpdF9yZWFzb25zX3Jhdz1qc29uLmR1bXBzKHJlYXNvbnMpLAogICAgICAgICAgICApCiAgICAgICAgICAgIF9hZGRfZXZlbnQoY29ubiwgdGlja2VyLCBydW5fZGF0ZSwgImV4aXRlZCIsCiAgICAgICAgICAgICAgICAgICAgICAgbWV0c1sicHJpY2UiXSwgcmVhc29uKQogICAgICAgICAgICBvdXRjb21lID0gImV4aXRlZCIKICAgICAgICBlbHNlOgogICAgICAgICAgICBvdXRjb21lID0gInN0aWxsX291dCIKICAgIGVsc2U6CiAgICAgICAgIyBEYXRhLW9ubHkgZmFpbHVyZTogTk9UIGEgZHJvcG91dC4gU3RhdHVzLCBjdXJyZW50IG1ldHJpY3MgYW5kCiAgICAgICAgIyBsYXN0X2V2YWx1YXRlZF9kYXRlIGFyZSBhbGwgbGVmdCB1bnRvdWNoZWQgKFNQRUMgwqc1IHJ1bGUgNSkuCiAgICAgICAgb3V0Y29tZSA9ICJkYXRhX2dhcCIKCiAgICBjb25uLmV4ZWN1dGUoCiAgICAgICAgZGIubGVkZ2VyX2VudHJpZXMudXBkYXRlKCkKICAgICAgICAud2hlcmUoZGIubGVkZ2VyX2VudHJpZXMuYy50aWNrZXIgPT0gdGlja2VyKQogICAgICAgIC52YWx1ZXMoKip1cGRhdGVzKQogICAgKQogICAgcmV0dXJuIG91dGNvbWUKCgpkZWYgZmluYWxpemVfc3RhdHVzZXMoY29ubiwgbGF0ZXN0X3J1bl9kYXRlLCBsYXRlc3RfcnVuX2lkPU5vbmUpOgogICAgIiIiTWFyayBwYXNzaW5nIHRpY2tlcnMgdGhlIGxhdGVzdCBydW4gbmV2ZXIgZXZhbHVhdGVkIGFzIGB1bmV2YWx1YXRlZGAuCgogICAgQSB0aWNrZXIgdGhhdCB3YXMgcGFzc2luZyBidXQgaXMgbWlzc2luZyBmcm9tIHRoZSBuZXdlc3QgcnVuJ3Mgb3V0cHV0CiAgICBpcyBzdGFsZSwgbm90IGRyb3BwZWQgb3V0IChTUEVDIMKnNS/Cpzgg4oCUIHRoZSBXTUsgY2FzZSkuIFJldHVybnMgdGhlCiAgICBudW1iZXIgb2YgZW50cmllcyBjaGFuZ2VkLgogICAgIiIiCiAgICBjaGFuZ2VkID0gMAogICAgcm93cyA9IGNvbm4uZXhlY3V0ZSgKICAgICAgICBzZWxlY3QoZGIubGVkZ2VyX2VudHJpZXMpLndoZXJlKAogICAgICAgICAgICBkYi5sZWRnZXJfZW50cmllcy5jLnN0YXR1cyA9PSAicGFzc2luZyIsCiAgICAgICAgICAgIGRiLmxlZGdlcl9lbnRyaWVzLmMubGFzdF9ldmFsdWF0ZWRfZGF0ZSA8IGxhdGVzdF9ydW5fZGF0ZSwKICAgICAgICApCiAgICApLm1hcHBpbmdzKCkuYWxsKCkKICAgIGZvciByb3cgaW4gcm93czoKICAgICAgICBub3RlID0gKAogICAgICAgICAgICBmIk5vdCBldmFsdWF0ZWQgaW4gdGhlIGxhdGVzdCBydW4gKHtsYXRlc3RfcnVuX2RhdGV9KS4gIgogICAgICAgICAgICAibWlzc2luZyBmcm9tIHJ1biBvdXRwdXQuIERhdGEgZ2FwLCBub3QgYSBjcml0ZXJpb24gZmFpbHVyZTsgIgogICAgICAgICAgICBmImxhc3QgcGFzc2VkIHtyb3dbJ2xhc3RfcGFzc19kYXRlJ119LiIKICAgICAgICApCiAgICAgICAgY29ubi5leGVjdXRlKAogICAgICAgICAgICBkYi5sZWRnZXJfZW50cmllcy51cGRhdGUoKQogICAgICAgICAgICAud2hlcmUoZGIubGVkZ2VyX2VudHJpZXMuYy50aWNrZXIgPT0gcm93WyJ0aWNrZXIiXSkKICAgICAgICAgICAgLnZhbHVlcyhzdGF0dXM9InVuZXZhbHVhdGVkIiwgc3RhdHVzX25vdGU9bm90ZSwKICAgICAgICAgICAgICAgICAgICB1cGRhdGVkX2F0PV9ub3coKSkKICAgICAgICApCiAgICAgICAgY2hhbmdlZCArPSAxCiAgICByZXR1cm4gY2hhbmdlZAo=
+"""Ledger logic: how a screen run's evaluations move tickers through the
+ledger (SPEC §5). Shared by the seed import (app/seed.py) and the live
+refresh (app/refresh.py) so history is computed one way, forever.
+
+Core rules implemented here:
+- A ticker enters the ledger the first time it PASSES, with an immutable
+  flag snapshot and a `flagged` event.
+- Pass after dropout -> `reentered` event, exit fields cleared.
+- Fail with at least one REAL criterion failure -> dropout (`exited`
+  event). The exit reason is the first real failure in the fixed priority
+  order P/S -> net cash -> revenue growth -> 6M band -> 3M band ->
+  monthly cap -> domicile/universe, rendered with value vs threshold.
+- Fail with ONLY data-unavailable reasons ("P/S unavailable", "no price
+  data", ...) is NOT a dropout: status does not change, current metrics
+  are not overwritten, last_evaluated_date does not advance. A data gap
+  must never read as "thesis changed" (SPEC §5 rule 5).
+- Absent from a run's output entirely: also not a dropout. If a passing
+  ticker stays unevaluated through the latest run, finalize_statuses()
+  marks it `unevaluated` (stale) — visibly different from `dropped_out`.
+- exit_reason / exit_date record the exit EVENT (what knocked it out when
+  it left); later drift is visible in cur_* metrics and daily_evaluations.
+"""
+
+import json
+import re
+from datetime import datetime, timezone
+
+from sqlalchemy import func, select
+
+from . import db
+from .criteria import CRITERIA_VERSION
+
+# ---------------------------------------------------------------- reasons --
+
+_DATA_MARKERS = ("unavailable", "insufficient")
+
+
+def is_data_reason(reason: str) -> bool:
+    """True when a fail reason means 'could not evaluate', not 'failed'.
+
+    Mirrors the bucketing in screen.py's summary: reasons containing
+    'unavailable', starting a 'no ...' phrase ('no price data',
+    'no Yahoo info'), or 'insufficient price history' are data failures.
+    """
+    r = reason.strip().lower()
+    return (
+        any(m in r for m in _DATA_MARKERS)
+        or r.startswith("no ")
+        or " no " in r
+    )
+
+
+def classify(reasons):
+    """Split raw fail reasons into (real_failures, data_failures)."""
+    real, data = [], []
+    for r in reasons or []:
+        (data if is_data_reason(r) else real).append(r)
+    return real, data
+
+
+_PRIORITY = [
+    ("ps", lambda r: r.startswith("P/S")),
+    ("net_cash", lambda r: r.startswith("net debt")),
+    ("rev_growth", lambda r: r.startswith("revenue growth")),
+    ("ret_6m", lambda r: "6M return" in r),
+    ("ret_3m", lambda r: "3M return" in r),
+    ("monthly", lambda r: "monthly" in r),
+    ("universe", lambda r: r.startswith("foreign")),
+]
+
+
+def primary_reason(real_reasons):
+    """First real failure in the SPEC §5 priority order (or None)."""
+    for _, match in _PRIORITY:
+        for r in real_reasons:
+            if match(r):
+                return r
+    return real_reasons[0] if real_reasons else None
+
+
+_PCT = re.compile(r"([+-]?\d+(?:\.\d+)?)%")
+
+
+def display_reason(raw: str) -> str:
+    """Render a raw screener fail reason as a plain value-vs-threshold line."""
+    if raw is None:
+        return ""
+    m = _PCT.search(raw)
+    pct = m.group(0) if m else None
+    if "6M return" in raw and pct:
+        val = float(pct.rstrip("%"))
+        if val > 0:
+            return f"6M return {pct}: ran past the +30% cap"
+        return f"6M return {pct}: fell through the -10% floor"
+    if "3M return" in raw and pct:
+        val = float(pct.rstrip("%"))
+        if val > 0:
+            return f"3M return {pct}: ran past the +20% cap"
+        return f"3M return {pct}: fell through the -5% floor"
+    if raw.startswith("P/S"):
+        m2 = re.search(r"P/S\s+(\d+(?:\.\d+)?)x", raw)
+        if m2:
+            return f"P/S rose to {m2.group(1)}x (cap 2.0x)"
+        return raw
+    if raw.startswith("revenue growth") and pct:
+        return f"Revenue growth turned negative ({pct})"
+    if "monthly" in raw and pct:
+        return f"Monthly move {pct}: over the 15% cap"
+    # net debt and anything else: the raw string already names values.
+    return raw
+
+
+# ---------------------------------------------------------------- helpers --
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _f(v):
+    """Coerce numpy/None numerics to plain float-or-None."""
+    if v is None:
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if f != f else f  # NaN -> None
+
+
+def _metrics(res):
+    return {
+        "price": _f(res.get("price")),
+        "ps_ttm": _f(res.get("ps_ttm")),
+        "net_cash": _f(res.get("net_cash")),
+        "rev_growth": _f(res.get("rev_growth")),
+        "ret_6m": _f(res.get("ret_6m")),
+        "ret_3m": _f(res.get("ret_3m")),
+        "max_abs_monthly": _f(res.get("max_abs_monthly")),
+        "mcap": _f(res.get("mcap")),
+    }
+
+
+def _add_event(conn, ticker, event_date, event_type, price, reason):
+    next_id = conn.execute(
+        select(func.coalesce(func.max(db.status_events.c.id), 0))
+    ).scalar_one()
+    conn.execute(
+        db.status_events.insert().values(
+            id=next_id + 1,
+            ticker=ticker,
+            event_date=event_date,
+            event_type=event_type,
+            price_at_event=price,
+            reason=reason,
+            criteria_version=CRITERIA_VERSION,
+        )
+    )
+
+
+def get_entry(conn, ticker):
+    row = conn.execute(
+        select(db.ledger_entries).where(db.ledger_entries.c.ticker == ticker)
+    ).mappings().first()
+    return dict(row) if row else None
+
+
+# -------------------------------------------------------------- main logic --
+
+def apply_evaluation(conn, run_id, run_date, res):
+    """Apply one ticker's evaluation from one run to the ledger.
+
+    `res` is a screen.py-style result dict, or None when the ticker was
+    absent from the run output entirely. Returns an outcome string.
+    Callers own the transaction.
+    """
+    ticker = res["ticker"] if res else None
+    if res is None:
+        return "absent"  # no evaluation, no state change (data-gap rule)
+
+    entry = get_entry(conn, ticker)
+    mets = _metrics(res)
+    reasons = list(res.get("fail_reasons") or [])
+    passed = bool(res.get("pass"))
+    real_reasons, _data_reasons = classify(reasons)
+
+    # The evaluation itself is always recorded (auditable history).
+    # ('pass' is a Python keyword, so it goes in via a dict.)
+    eval_values = {
+        "run_id": run_id,
+        "ticker": ticker,
+        "price": mets["price"],
+        "ps_ttm": mets["ps_ttm"],
+        "net_cash": mets["net_cash"],
+        "rev_growth": mets["rev_growth"],
+        "ret_6m": mets["ret_6m"],
+        "ret_3m": mets["ret_3m"],
+        "max_abs_monthly": mets["max_abs_monthly"],
+        "mcap": mets["mcap"],
+        "pass": 1 if passed else 0,
+        "fail_reasons": json.dumps(reasons),
+        "criteria_version": CRITERIA_VERSION,
+    }
+    conn.execute(db.daily_evaluations.insert().values(**eval_values))
+
+    if entry is None:
+        if not passed:
+            return "not_ledger"  # never passed -> not tracked (yet)
+        conn.execute(
+            db.ledger_entries.insert().values(
+                ticker=ticker,
+                company_name=res.get("name"),
+                first_flagged_date=run_date,
+                first_flagged_price=mets["price"],
+                flag_ps=mets["ps_ttm"],
+                flag_net_cash=mets["net_cash"],
+                flag_rev_growth=mets["rev_growth"],
+                flag_ret_6m=mets["ret_6m"],
+                flag_ret_3m=mets["ret_3m"],
+                flag_max_monthly=mets["max_abs_monthly"],
+                flag_mcap=mets["mcap"],
+                flag_rev_method=res.get("rev_method"),
+                flag_criteria_version=CRITERIA_VERSION,
+                status="passing",
+                status_note=None,
+                last_pass_date=run_date,
+                last_evaluated_date=run_date,
+                exit_date=None,
+                exit_reason=None,
+                exit_reasons_raw=None,
+                current_price=mets["price"],
+                pct_since_flag=0.0 if mets["price"] else None,
+                cur_ps=mets["ps_ttm"],
+                cur_net_cash=mets["net_cash"],
+                cur_rev_growth=mets["rev_growth"],
+                cur_ret_6m=mets["ret_6m"],
+                cur_ret_3m=mets["ret_3m"],
+                cur_max_monthly=mets["max_abs_monthly"],
+                updated_at=_now(),
+            )
+        )
+        _add_event(conn, ticker, run_date, "flagged", mets["price"], None)
+        return "flagged"
+
+    updates = {"updated_at": _now()}
+
+    # Price freshness: a known price always refreshes % since flag.
+    if mets["price"] is not None and entry["first_flagged_price"]:
+        updates["current_price"] = mets["price"]
+        updates["pct_since_flag"] = (
+            mets["price"] / entry["first_flagged_price"] - 1
+        )
+
+    if passed:
+        updates.update(
+            cur_ps=mets["ps_ttm"],
+            cur_net_cash=mets["net_cash"],
+            cur_rev_growth=mets["rev_growth"],
+            cur_ret_6m=mets["ret_6m"],
+            cur_ret_3m=mets["ret_3m"],
+            cur_max_monthly=mets["max_abs_monthly"],
+            last_pass_date=run_date,
+            last_evaluated_date=run_date,
+        )
+        if entry["status"] == "dropped_out":
+            updates.update(status="passing", status_note=None,
+                           exit_date=None, exit_reason=None,
+                           exit_reasons_raw=None)
+            _add_event(conn, ticker, run_date, "reentered",
+                       mets["price"], None)
+            outcome = "reentered"
+        elif entry["status"] == "unevaluated":
+            updates.update(status="passing", status_note=None)
+            outcome = "reevaluated_passing"
+        else:
+            outcome = "still_passing"
+    elif real_reasons:
+        # A genuine criterion failure — the only path that moves status out.
+        updates.update(
+            cur_ps=mets["ps_ttm"],
+            cur_net_cash=mets["net_cash"],
+            cur_rev_growth=mets["rev_growth"],
+            cur_ret_6m=mets["ret_6m"],
+            cur_ret_3m=mets["ret_3m"],
+            cur_max_monthly=mets["max_abs_monthly"],
+            last_evaluated_date=run_date,
+        )
+        if entry["status"] in ("passing", "unevaluated"):
+            reason = display_reason(primary_reason(real_reasons))
+            updates.update(
+                status="dropped_out",
+                status_note=None,
+                exit_date=run_date,
+                exit_reason=reason,
+                exit_reasons_raw=json.dumps(reasons),
+            )
+            _add_event(conn, ticker, run_date, "exited",
+                       mets["price"], reason)
+            outcome = "exited"
+        else:
+            outcome = "still_out"
+    else:
+        # Data-only failure: NOT a dropout. Status, current metrics and
+        # last_evaluated_date are all left untouched (SPEC §5 rule 5).
+        outcome = "data_gap"
+
+    conn.execute(
+        db.ledger_entries.update()
+        .where(db.ledger_entries.c.ticker == ticker)
+        .values(**updates)
+    )
+    return outcome
+
+
+def finalize_statuses(conn, latest_run_date, latest_run_id=None):
+    """Mark passing tickers the latest run never evaluated as `unevaluated`.
+
+    A ticker that was passing but is missing from the newest run's output
+    is stale, not dropped out (SPEC §5/§8 — the WMK case). Returns the
+    number of entries changed.
+    """
+    changed = 0
+    rows = conn.execute(
+        select(db.ledger_entries).where(
+            db.ledger_entries.c.status == "passing",
+            db.ledger_entries.c.last_evaluated_date < latest_run_date,
+        )
+    ).mappings().all()
+    for row in rows:
+        note = (
+            f"Not evaluated in the latest run ({latest_run_date}). "
+            "missing from run output. Data gap, not a criterion failure; "
+            f"last passed {row['last_pass_date']}."
+        )
+        conn.execute(
+            db.ledger_entries.update()
+            .where(db.ledger_entries.c.ticker == row["ticker"])
+            .values(status="unevaluated", status_note=note,
+                    updated_at=_now())
+        )
+        changed += 1
+    return changed
