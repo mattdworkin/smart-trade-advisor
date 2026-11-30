@@ -24,10 +24,6 @@
       Data as of <strong>{{ latest_run.run_date | datefmt }}</strong>
       · {{ "{:,}".format(latest_run.universe_count or 0) }} screened
       · {{ latest_run.passed_count or 0 }} passed
-      {% if is_seed %}
-        · <span class="seed-note">Seeded from the Nov 17-27, 2026 screen
-        runs. First live refresh pending</span>
-      {% endif %}
     {% else %}
       <span class="seed-note">No screen runs recorded yet.</span>
     {% endif %}
