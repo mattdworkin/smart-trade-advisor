@@ -12,6 +12,8 @@ from .seed import main as seed_main
 def main():
     db.run_migrations()
     print("Migrations applied.")
+    if "--force" not in sys.argv:
+        sys.argv.append("--force")
     return seed_main()
 
 
