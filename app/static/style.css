@@ -10,7 +10,7 @@ body {
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
 
 .topbar { background: #10243e; color: #dbe6f3; padding: 9px 0 7px; }
-.topbar .wrap { display: flex; align-items: baseline; gap: 28px; }
+.topbar .wrap { display: flex; align-items: baseline; gap: 8px 28px; flex-wrap: wrap; }
 .brand {
   color: #fff; font-size: 19px; font-weight: 700;
   text-decoration: none;
