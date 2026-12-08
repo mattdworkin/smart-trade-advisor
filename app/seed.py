@@ -25,7 +25,7 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import delete, func, select
 
-from . import config, db, ledger, portfolio
+from . import config, db, ledger, portfolio, watchlist
 from .criteria import CRITERIA_VERSION
 
 
@@ -87,6 +87,7 @@ def seed(results_dir: Path, force: bool = False):
                 conn.execute(delete(table))
 
         run_dates = []
+        latest_by_ticker = {}
         for sfile in summaries:
             summary = json.loads(sfile.read_text())
             run_date = summary["as_of"]
@@ -114,6 +115,7 @@ def seed(results_dir: Path, force: bool = False):
                 r["ticker"]: _row_to_result(r)
                 for r in full.to_dict("records")
             }
+            latest_by_ticker = by_ticker
             pass_df = pd.read_csv(results_dir / f"screen_{run_date}_pass.csv")
             todays_passers = set(pass_df["ticker"])
 
@@ -146,6 +148,16 @@ def seed(results_dir: Path, force: bool = False):
                   f"{pf['trades']} trade(s)")
         else:
             print("paper portfolio: migration 0002 not applied, skipped")
+
+        # Names to Review: latest run's evaluation of the watchlist.
+        n_watch = watchlist.rebuild_watchlist(
+            conn, run_dates[-1], latest_by_ticker
+        )
+        if n_watch is None:
+            print("names to review: migration 0003 not applied, skipped")
+        else:
+            print(f"names to review: {n_watch} watchlist rows "
+                  f"as of {run_dates[-1]}")
 
         counts = {
             s: conn.execute(

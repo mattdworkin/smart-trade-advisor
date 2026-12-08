@@ -68,6 +68,8 @@ td.reason { white-space: normal; min-width: 220px; color: #5b3a3a; }
 .pill-pass { color: #14663a; }
 .pill-out { color: #8f2318; }
 .pill-stale { color: #7a5c10; }
+.pill-near { color: #7a5c10; }
+.pill-outside { color: #66788d; }
 
 .spark { margin: 12px 0 2px; }
 .spark svg { background: #fafafa; border: 1px solid #e2e2e2; }

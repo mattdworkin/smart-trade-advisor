@@ -19,7 +19,7 @@ from datetime import date, datetime, timezone
 
 from sqlalchemy import select
 
-from . import db, ledger, portfolio
+from . import db, ledger, portfolio, watchlist
 from .criteria import CRITERIA_VERSION
 
 log = logging.getLogger("prerun.refresh")
@@ -77,6 +77,8 @@ def full_refresh(as_of=None):
         changed = ledger.finalize_statuses(conn, run_date, run_id)
         # Paper portfolio replays from ledger history (idempotent).
         portfolio.rebuild_portfolio(conn)
+        # Names to Review watchlist from this run's full-universe results.
+        watchlist.rebuild_watchlist(conn, run_date, by_ticker)
     log.info("refresh %s done: %s; %d marked unevaluated",
              run_id, outcomes, changed)
     print(f"Refresh {run_id}: {summary['passed']} passed of "

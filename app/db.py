@@ -143,6 +143,24 @@ paper_snapshots = Table(
     Column("realized_pnl", Float, nullable=False),
 )
 
+watchlist_evaluations = Table(
+    "watchlist_evaluations", metadata,
+    Column("ticker", Text, primary_key=True),
+    Column("run_date", Text, nullable=False),
+    Column("company_name", Text),
+    Column("in_universe", Integer, nullable=False),
+    Column("price", Float),
+    Column("mcap", Float),
+    Column("ps_ttm", Float),
+    Column("net_cash", Float),
+    Column("rev_growth", Float),
+    Column("ret_6m", Float),
+    Column("ret_3m", Float),
+    Column("max_abs_monthly", Float),
+    Column("pass", Integer, nullable=False),
+    Column("fail_reasons", Text),
+)
+
 _engine = None
 _Session = None
 

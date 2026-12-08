@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
-from . import config, criteria, db, portfolio
+from . import config, criteria, db, portfolio, watchlist
 
 BASE = Path(__file__).resolve().parent
 
@@ -266,6 +266,23 @@ def ledger_page(request: Request):
     ctx = _base_context(request, latest, len(entries))
     ctx.update(entries=entries)
     return templates.TemplateResponse(request, "ledger.html", ctx)
+
+
+@app.get("/names-to-review", response_class=HTMLResponse)
+def names_to_review_page(request: Request):
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            n_ever = len(_entries(s))
+            names = watchlist.load_watchlist(s.connection())
+    except Exception:  # store missing/unreachable -> empty state, not 500
+        latest, n_ever, names = None, 0, None
+    counts = {"passing": 0, "near": 0, "failing": 0, "outside": 0}
+    for d in names or []:
+        counts[d["status"]] += 1
+    ctx = _base_context(request, latest, n_ever)
+    ctx.update(names=names, counts=counts)
+    return templates.TemplateResponse(request, "names.html", ctx)
 
 
 @app.get("/stock/{ticker}", response_class=HTMLResponse)

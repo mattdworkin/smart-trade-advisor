@@ -39,6 +39,22 @@ PAPER_WEEKLY_DCA = float(os.environ.get("PAPER_WEEKLY_DCA", "1000"))
 # Data-gap days neither count toward nor reset the streak.
 PAPER_EXIT_CONFIRM_DAYS = int(os.environ.get("PAPER_EXIT_CONFIRM_DAYS", "2"))
 
+# "Names to Review" watchlist: the legal-pad list from the stock-picker
+# who inspired PreRun (transcribed Dec 8, 2026; a few handwriting reads
+# are uncertain). Monitored against the frozen criteria in a separate
+# view; it never affects the pass list, ledger, or paper portfolio.
+# To update the pad, edit this one list.
+NAMES_TO_REVIEW = [
+    "STGW", "PDT", "FT", "PSUS", "PS", "POF", "KIO", "EUV", "MMD",
+    "LUXE", "GE", "JPM", "AAPL", "CRWD", "PANW", "NET", "ANET",
+    "GRMN", "BOX", "PBH", "QUIK", "GEHC", "ISTR", "MTRX", "LTRX",
+    "AMPY", "PXED", "PYPL", "NOV", "CNA", "QXO", "OSCR", "SFD",
+    "LNC", "OMCL", "ASTE", "TCBX", "IPI", "INMD", "MOS", "CTVA",
+    "LYFT", "MMED", "MUR", "WKC", "SPB", "INVX", "THRM", "MMI",
+    "NTGR", "TXO", "ICHR", "PLAB", "ANDE", "ETOR", "HOPE", "XPRO",
+    "SMPL", "FOR", "BFST", "COUR", "CLB",
+]
+
 # Where the historical screen outputs live (used only by the seed import).
 SEED_RESULTS_DIR = os.environ.get(
     "SEED_RESULTS_DIR",

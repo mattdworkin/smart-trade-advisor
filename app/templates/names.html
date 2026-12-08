@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ product_name }} - Names to Review{% endblock %}
+{% block content %}
+<h1>Names to Review</h1>
+<p class="counts">The legal-pad watchlist, monitored against the frozen
+criteria. Separate from the pass list: nothing here is added by hand, and
+a name only joins the pass list by passing the screen on its own.</p>
+
+{% if names %}
+<p class="counts">{{ counts.passing }} passing · {{ counts.near }} near
+miss · {{ counts.failing }} failing · {{ counts.outside }} outside
+universe</p>
+
+<table class="data sortable">
+  <thead>
+    <tr>
+      <th data-sort="str">Ticker</th>
+      <th data-sort="str">Company</th>
+      <th data-sort="num" class="num">Price</th>
+      <th data-sort="num" class="num">Mkt Cap</th>
+      <th data-sort="num" class="num">P/S</th>
+      <th data-sort="num" class="num">Net Cash</th>
+      <th data-sort="num" class="num">Rev Growth</th>
+      <th data-sort="num" class="num">6M</th>
+      <th data-sort="num" class="num">3M</th>
+      <th data-sort="num" class="num">Max Monthly</th>
+      <th data-sort="str">Status</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for d in names %}
+    <tr>
+      <td class="ticker">{{ d.ticker }}</td>
+      <td>{{ d.company_name or "-" }}</td>
+      <td class="num" data-v="{{ d.price or '' }}">{{ d.price | price }}</td>
+      <td class="num" data-v="{{ d.mcap or '' }}">{{ d.mcap | money }}</td>
+      <td class="num" data-v="{{ d.ps_ttm or '' }}">{{ d.ps_ttm | x }}</td>
+      <td class="num" data-v="{{ d.net_cash if d.net_cash is not none else '' }}">{{ d.net_cash | money }}</td>
+      <td class="num {{ 'pos' if (d.rev_growth or 0) > 0 else 'neg' if d.rev_growth is not none else '' }}" data-v="{{ d.rev_growth if d.rev_growth is not none else '' }}">{{ d.rev_growth | pct }}</td>
+      <td class="num {{ 'pos' if (d.ret_6m or 0) >= 0 else 'neg' }}" data-v="{{ d.ret_6m if d.ret_6m is not none else '' }}">{{ d.ret_6m | pct }}</td>
+      <td class="num {{ 'pos' if (d.ret_3m or 0) >= 0 else 'neg' }}" data-v="{{ d.ret_3m if d.ret_3m is not none else '' }}">{{ d.ret_3m | pct }}</td>
+      <td class="num" data-v="{{ d.max_abs_monthly if d.max_abs_monthly is not none else '' }}">{{ d.max_abs_monthly | pct }}</td>
+      <td>
+        {% if d.status == "passing" %}<span class="pill pill-pass">Passing</span>
+        {% elif d.status == "near" %}<span class="pill pill-near">Near miss</span>
+        {% elif d.status == "failing" %}<span class="pill pill-out">Failing</span>
+        {% else %}<span class="pill pill-outside">Outside universe</span>{% endif %}
+      </td>
+      <td class="reason">
+        {% if d.status == "outside" %}Not in the evaluated universe (too
+        big, a fund, or otherwise screened out before evaluation).
+        {% elif d.reasons %}{{ d.reasons | join("; ") }}
+        {% else %}-{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">The watchlist has not been evaluated yet. It populates
+on the next screen feed.</p>
+{% endif %}
+{% endblock %}
