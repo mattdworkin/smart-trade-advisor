@@ -8,6 +8,7 @@ empty state instead of crashing. All external work lives in the refresh
 job (app/refresh.py), which this process never imports.
 """
 
+import html
 from datetime import date, datetime
 from pathlib import Path
 
@@ -298,7 +299,7 @@ def stock_page(request: Request, ticker: str):
             ).mappings().first()
             if row is None:
                 return HTMLResponse(
-                    f"<h1>{ticker} is not in the ledger</h1>"
+                    f"<h1>{html.escape(ticker)} is not in the ledger</h1>"
                     "<p>Only stocks that have passed the screen are "
                     "tracked.</p>",
                     status_code=404,
