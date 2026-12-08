@@ -47,4 +47,102 @@
 <p class="empty">No stocks are currently passing, or the ledger has not
 been seeded yet.</p>
 {% endif %}
+
+{% if portfolio %}
+<h2>Paper Portfolio <span class="sim-note">(simulation)</span></h2>
+<p class="counts">
+  Total <strong>{{ portfolio.total_value | money2 }}</strong>
+  · Cash {{ portfolio.cash | money2 }}
+  · Positions {{ portfolio.positions_value | money2 }}
+  · Return <span class="{{ 'pos' if (portfolio.total_return or 0) >= 0 else 'neg' }}">{{ portfolio.total_return | pct }}</span>
+  since {{ portfolio.inception_date | datefmt }}
+  · Realized <span class="{{ 'pos' if portfolio.realized_pnl >= 0 else 'neg' }}">{{ portfolio.realized_pnl | money2 }}</span>
+  · Unrealized <span class="{{ 'pos' if portfolio.unrealized_pnl >= 0 else 'neg' }}">{{ portfolio.unrealized_pnl | money2 }}</span>
+</p>
+<p class="pf-rules">Simulated {{ portfolio.starting_cash | money2 }} from
+{{ portfolio.inception_date | datefmt }}: buy {{ portfolio.params.initial_buy | money2 }}
+when a stock enters the pass list, add {{ portfolio.params.weekly_dca | money2 }}
+once a week while it keeps passing, sell the whole position when it drops
+out on a real criterion failure. Trades use recorded screen-day prices;
+fractional shares, no commissions. Not real money, not a recommendation.</p>
+
+{% if portfolio.spark %}
+<div class="spark">
+  <svg width="{{ portfolio.spark.width }}" height="{{ portfolio.spark.height }}"
+       viewBox="0 0 {{ portfolio.spark.width }} {{ portfolio.spark.height }}">
+    <polyline points="{{ portfolio.spark.points }}" fill="none"
+              stroke="#0b5cad" stroke-width="1.5"/>
+    <circle cx="{{ portfolio.spark.last_x }}" cy="{{ portfolio.spark.last_y }}"
+            r="2.5" fill="#0b5cad"/>
+  </svg>
+  <div class="spark-meta">Total value by screen day:
+    {{ portfolio.spark.min }} - {{ portfolio.spark.max }}</div>
+</div>
+{% endif %}
+
+{% if portfolio.positions %}
+<table class="data sortable">
+  <thead>
+    <tr>
+      <th data-sort="str">Ticker</th>
+      <th data-sort="str">Company</th>
+      <th data-sort="num" class="num">Shares</th>
+      <th data-sort="num" class="num">Avg Cost</th>
+      <th data-sort="num" class="num">Price</th>
+      <th data-sort="num" class="num">Market Value</th>
+      <th data-sort="num" class="num">Unrealized P&amp;L</th>
+      <th data-sort="num" class="num">P&amp;L %</th>
+      <th data-sort="str" class="num">First Bought</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in portfolio.positions %}
+    <tr>
+      <td class="ticker"><a href="/stock/{{ p.ticker }}">{{ p.ticker }}</a></td>
+      <td>{{ p.company_name or "" }}</td>
+      <td class="num" data-v="{{ p.shares }}">{{ p.shares | shares }}</td>
+      <td class="num" data-v="{{ p.avg_cost }}">{{ p.avg_cost | price }}</td>
+      <td class="num" data-v="{{ p.current_price or '' }}">{{ p.current_price | price }}</td>
+      <td class="num" data-v="{{ p.market_value }}">{{ p.market_value | money2 }}</td>
+      <td class="num {{ 'pos' if p.unrealized_pnl >= 0 else 'neg' }}" data-v="{{ p.unrealized_pnl }}">{{ p.unrealized_pnl | money2 }}</td>
+      <td class="num {{ 'pos' if (p.unrealized_pct or 0) >= 0 else 'neg' }}" data-v="{{ p.unrealized_pct or '' }}">{{ p.unrealized_pct | pct }}</td>
+      <td class="num" data-v="{{ p.first_bought_date }}">{{ p.first_bought_date | datefmt }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No open paper positions.</p>
+{% endif %}
+
+<h2>Paper Trade History</h2>
+<table class="data">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Ticker</th>
+      <th>Action</th>
+      <th class="num">Price</th>
+      <th class="num">Shares</th>
+      <th class="num">Amount</th>
+      <th class="num">Realized P&amp;L</th>
+      <th>Reason</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in portfolio.trades %}
+    <tr>
+      <td data-v="{{ t.trade_date }}">{{ t.trade_date | datefmt }}</td>
+      <td class="ticker"><a href="/stock/{{ t.ticker }}">{{ t.ticker }}</a></td>
+      <td>{{ t.action }}</td>
+      <td class="num">{{ t.price | price }}</td>
+      <td class="num">{{ t.shares | shares }}</td>
+      <td class="num">{{ t.amount | money2 }}</td>
+      <td class="num {{ 'pos' if (t.realized_pnl or 0) >= 0 else 'neg' }}">{{ t.realized_pnl | money2 if t.realized_pnl is not none else "-" }}</td>
+      <td class="reason">{{ t.reason_label }}{% if t.note %} ({{ t.note }}){% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
 {% endblock %}

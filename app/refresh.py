@@ -19,7 +19,7 @@ from datetime import date, datetime, timezone
 
 from sqlalchemy import select
 
-from . import db, ledger
+from . import db, ledger, portfolio
 from .criteria import CRITERIA_VERSION
 
 log = logging.getLogger("prerun.refresh")
@@ -75,6 +75,8 @@ def full_refresh(as_of=None):
             )
             outcomes[outcome] = outcomes.get(outcome, 0) + 1
         changed = ledger.finalize_statuses(conn, run_date, run_id)
+        # Paper portfolio replays from ledger history (idempotent).
+        portfolio.rebuild_portfolio(conn)
     log.info("refresh %s done: %s; %d marked unevaluated",
              run_id, outcomes, changed)
     print(f"Refresh {run_id}: {summary['passed']} passed of "

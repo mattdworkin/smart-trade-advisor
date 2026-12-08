@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
-from . import config, criteria, db
+from . import config, criteria, db, portfolio
 
 BASE = Path(__file__).resolve().parent
 
@@ -52,6 +52,18 @@ def fmt_money(v):
     return f"${v:,.0f}"
 
 
+def fmt_money2(v):
+    """Exact dollars-and-cents for the paper portfolio."""
+    if v is None:
+        return "-"
+    sign = "-" if v < 0 else ""
+    return f"{sign}${abs(v):,.2f}"
+
+
+def fmt_shares(v):
+    return "-" if v is None else f"{v:,.4f}"
+
+
 def fmt_date(iso):
     if not iso:
         return "-"
@@ -75,6 +87,8 @@ for _name, _fn in {
     "pct": fmt_pct,
     "x": fmt_x,
     "money": fmt_money,
+    "money2": fmt_money2,
+    "shares": fmt_shares,
     "datefmt": fmt_date,
 }.items():
     templates.env.filters[_name] = _fn
@@ -223,8 +237,20 @@ def index(request: Request):
             days_between(e["first_flagged_date"], latest["run_date"])
             if latest else None
         )
+    # Paper portfolio is optional decoration: if its tables are missing
+    # (pre-migration database) the pass list still renders.
+    pf = None
+    try:
+        with db.session() as s:
+            pf = portfolio.load_portfolio(s.connection())
+    except Exception:  # noqa: BLE001
+        pf = None
+    if pf:
+        pf["spark"] = _sparkline(
+            [{"price": s["total_value"]} for s in pf["snapshots"]]
+        )
     ctx = _base_context(request, latest, n_ever)
-    ctx.update(passing=passing)
+    ctx.update(passing=passing, portfolio=pf)
     return templates.TemplateResponse(request, "index.html", ctx)
 
 

@@ -46,6 +46,21 @@ produced it, so historical exit reasons stay interpretable forever.
   if it stays unevaluated through the latest run it's marked
   *unevaluated* — visibly different from *dropped out*.
 
+## Paper portfolio (simulation)
+
+Below the pass list, the home page shows a simulated portfolio that
+mechanically follows the list: $100,000 starting cash (first screen
+day), buy $5,000 when a stock enters the pass list, add $1,000 once a
+week while it keeps passing, sell the whole position on a confirmed
+exit (real criterion failure only — data gaps never force a sale).
+Trades use recorded screen-day prices; fractional shares, no
+commissions. Parameters live in `app/config.py`
+(`PAPER_STARTING_CASH` / `PAPER_INITIAL_BUY` / `PAPER_WEEKLY_DCA`).
+The portfolio is a deterministic replay of ledger history
+(`app/portfolio.py`), rebuilt on every seed/feed and refresh, so it is
+backfilled from Nov 17, 2026 and re-feeding a day never double-trades.
+Simulated money only — not a recommendation.
+
 ## Running locally
 
 ```bash

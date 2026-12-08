@@ -109,6 +109,40 @@ status_events = Table(
     Column("criteria_version", Text, nullable=False),
 )
 
+paper_trades = Table(
+    "paper_trades", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("trade_date", Text, nullable=False),
+    Column("ticker", Text, nullable=False),
+    Column("action", Text, nullable=False),
+    Column("reason", Text, nullable=False),
+    Column("price", Float),
+    Column("shares", Float, nullable=False),
+    Column("amount", Float, nullable=False),
+    Column("realized_pnl", Float),
+    Column("cash_after", Float, nullable=False),
+    Column("note", Text),
+)
+
+paper_positions = Table(
+    "paper_positions", metadata,
+    Column("ticker", Text, primary_key=True),
+    Column("shares", Float, nullable=False),
+    Column("cost_basis", Float, nullable=False),
+    Column("avg_cost", Float, nullable=False),
+    Column("first_bought_date", Text, nullable=False),
+    Column("last_dca_week", Text),
+)
+
+paper_snapshots = Table(
+    "paper_snapshots", metadata,
+    Column("snapshot_date", Text, primary_key=True),
+    Column("cash", Float, nullable=False),
+    Column("positions_value", Float, nullable=False),
+    Column("total_value", Float, nullable=False),
+    Column("realized_pnl", Float, nullable=False),
+)
+
 _engine = None
 _Session = None
 

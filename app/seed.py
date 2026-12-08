@@ -25,7 +25,7 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import delete, func, select
 
-from . import config, db, ledger
+from . import config, db, ledger, portfolio
 from .criteria import CRITERIA_VERSION
 
 
@@ -134,6 +134,18 @@ def seed(results_dir: Path, force: bool = False):
         changed = ledger.finalize_statuses(conn, run_dates[-1])
         print(f"finalize: {changed} entr(y/ies) marked unevaluated "
               f"(data gap, not dropout)")
+
+        # Paper portfolio: deterministic replay over the seeded history
+        # (backfill + idempotent re-feed; see app/portfolio.py).
+        pf = portfolio.rebuild_portfolio(conn)
+        if pf:
+            print(f"paper portfolio: since {pf['inception_date']}, "
+                  f"value ${pf['total_value']:,.2f}, "
+                  f"cash ${pf['cash']:,.2f}, "
+                  f"{pf['positions']} open position(s), "
+                  f"{pf['trades']} trade(s)")
+        else:
+            print("paper portfolio: migration 0002 not applied, skipped")
 
         counts = {
             s: conn.execute(

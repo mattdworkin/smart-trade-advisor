@@ -28,6 +28,13 @@ DATABASE_URL = os.environ.get(
     "DATABASE_URL", f"sqlite:///{BASE_DIR / 'prerun.db'}"
 )
 
+# Paper portfolio simulation parameters (app/portfolio.py). Simulated
+# money only; changing these replays history under the new parameters on
+# the next feed/refresh, since the portfolio is a deterministic replay.
+PAPER_STARTING_CASH = float(os.environ.get("PAPER_STARTING_CASH", "100000"))
+PAPER_INITIAL_BUY = float(os.environ.get("PAPER_INITIAL_BUY", "5000"))
+PAPER_WEEKLY_DCA = float(os.environ.get("PAPER_WEEKLY_DCA", "1000"))
+
 # Where the historical screen outputs live (used only by the seed import).
 SEED_RESULTS_DIR = os.environ.get(
     "SEED_RESULTS_DIR",

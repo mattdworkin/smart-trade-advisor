@@ -73,6 +73,9 @@ td.reason { white-space: normal; min-width: 220px; color: #5b3a3a; }
 .spark svg { background: #fafafa; border: 1px solid #e2e2e2; }
 .spark-meta { font-size: 11px; color: #66788d; margin-top: 2px; }
 
+.sim-note { color: #7a5c10; font-size: 12px; font-weight: 600; }
+.pf-rules { color: #55677c; font-size: 12px; margin: 2px 0 10px; max-width: 900px; }
+
 footer.foot {
   margin-top: 34px; padding-top: 10px; border-top: 1px solid #e2e2e2;
   color: #66788d; font-size: 11.5px;
