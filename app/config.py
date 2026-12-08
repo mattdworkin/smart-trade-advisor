@@ -34,6 +34,10 @@ DATABASE_URL = os.environ.get(
 PAPER_STARTING_CASH = float(os.environ.get("PAPER_STARTING_CASH", "100000"))
 PAPER_INITIAL_BUY = float(os.environ.get("PAPER_INITIAL_BUY", "5000"))
 PAPER_WEEKLY_DCA = float(os.environ.get("PAPER_WEEKLY_DCA", "1000"))
+# Whipsaw smoothing: a held position is sold only after this many
+# consecutive evaluated screen days with a real criterion failure.
+# Data-gap days neither count toward nor reset the streak.
+PAPER_EXIT_CONFIRM_DAYS = int(os.environ.get("PAPER_EXIT_CONFIRM_DAYS", "2"))
 
 # Where the historical screen outputs live (used only by the seed import).
 SEED_RESULTS_DIR = os.environ.get(

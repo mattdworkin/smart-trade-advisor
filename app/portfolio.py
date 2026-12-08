@@ -7,12 +7,16 @@ Strategy (parameters in app/config.py, env-overridable):
 - While it keeps passing, PAPER_WEEKLY_DCA is added once per ISO week,
   on the first screen day that week it is passing ("weekly DCA"). The
   entry week itself gets no add (the initial buy is that week's buy).
-- On a confirmed exit (a status_events `exited` row — which the ledger
-  only writes on a real criterion failure, never on a data gap), the
-  whole position is sold at the exit event's recorded price, i.e. the
-  price on the first screen day it failed. If that price is missing,
-  the last known screen-day price is used and the trade note says so.
-  Unevaluated / data-gap names are simply held, with no DCA add.
+- Exit is smoothed (hysteresis): a held position is sold only after
+  PAPER_EXIT_CONFIRM_DAYS consecutive evaluated screen days with a
+  real criterion failure (default 2). The first failing day is a
+  pending exit — held, no DCA add, no sale. Passing again before the
+  streak completes cancels the pending exit. Unevaluated / data-gap
+  days (absent from the run, or failing only on data-unavailable
+  reasons) neither count toward the streak nor reset it, so a data
+  gap still never forces a sale. The sale happens at the recorded
+  price on the day the exit confirms; if that price is missing, the
+  last known screen-day price is used and the trade note says so.
 - Cash never goes negative: a buy/add larger than available cash is
   scaled down to the cash on hand; with no cash (or no price) the order
   is skipped and the skip is recorded in the trade log.
@@ -21,7 +25,7 @@ Strategy (parameters in app/config.py, env-overridable):
   news, no name recognition, same as the screen itself.
 
 The portfolio is a deterministic replay of ledger history
-(screen_runs + daily_evaluations + status_events). rebuild_portfolio()
+(screen_runs + daily_evaluations). rebuild_portfolio()
 wipes and replays the paper_* tables from the first screen day, which
 is what makes it backfilled, idempotent (re-feeding a day cannot
 double-trade), and automatically current: the seed import
@@ -29,11 +33,13 @@ double-trade), and automatically current: the seed import
 live refresh (app/refresh.py) both call it after updating the ledger.
 """
 
+import json
 from datetime import date
 
 from sqlalchemy import delete, inspect, select
 
 from . import config, db
+from .ledger import classify
 
 REASON_LABELS = {
     "entered_list": "Entered list",
@@ -45,6 +51,34 @@ REASON_LABELS = {
 def _iso_week(iso_date):
     y, w, _ = date.fromisoformat(iso_date[:10]).isocalendar()
     return f"{y}-W{w:02d}"
+
+
+def _exit_confirm_days():
+    return max(1, int(config.PAPER_EXIT_CONFIRM_DAYS))
+
+
+def _eval_outcome(ev):
+    """Classify one daily_evaluations row: 'pass', 'fail', or 'gap'.
+
+    'fail' means a real criterion failure. Failing only on
+    data-unavailable reasons (or with no reasons recorded) is a data
+    gap, same as the ledger's dropout rule (app/ledger.py).
+    """
+    if ev["pass"]:
+        return "pass"
+    try:
+        reasons = json.loads(ev["fail_reasons"] or "[]")
+    except (TypeError, ValueError):
+        reasons = []
+    real, _data = classify(reasons)
+    return "fail" if real else "gap"
+
+
+def _reason_label(reason):
+    if reason == "exited_list" and _exit_confirm_days() > 1:
+        return (f"Exited list ({_exit_confirm_days()} consecutive "
+                f"failures)")
+    return REASON_LABELS.get(reason, reason)
 
 
 def tables_exist(conn):
@@ -81,20 +115,14 @@ def rebuild_portfolio(conn):
     for r in conn.execute(select(db.daily_evaluations)).mappings():
         evals_by_run.setdefault(r["run_id"], {})[r["ticker"]] = dict(r)
 
-    exits_by_date = {}
-    for r in conn.execute(
-        select(db.status_events)
-        .where(db.status_events.c.event_type == "exited")
-        .order_by(db.status_events.c.event_date, db.status_events.c.id)
-    ).mappings():
-        exits_by_date.setdefault(r["event_date"], {})[r["ticker"]] = dict(r)
-
     for table in (db.paper_trades, db.paper_positions, db.paper_snapshots):
         conn.execute(delete(table))
 
     cash = float(config.PAPER_STARTING_CASH)
     realized = 0.0
-    positions = {}   # ticker -> {shares, cost_basis, first_bought, last_dca_week}
+    positions = {}   # ticker -> {shares, cost_basis, first_bought_date,
+                     #            last_dca_week, fail_streak}
+    confirm_days = _exit_confirm_days()
     last_price = {}  # ticker -> last recorded screen-day price
     trades = []
     snapshots = []
@@ -139,6 +167,7 @@ def rebuild_portfolio(conn):
                 "cost_basis": amount,
                 "first_bought_date": trade_date,
                 "last_dca_week": _iso_week(trade_date),
+                "fail_streak": 0,
             }
         else:
             pos["shares"] += shares
@@ -156,13 +185,28 @@ def rebuild_portfolio(conn):
         passing = {t for t, ev in evals.items() if ev["pass"]}
         held_at_open = set(positions)
 
-        # 1) Sells first, so exit proceeds can fund same-day entries.
-        for ticker in sorted(exits_by_date.get(run_date, {})):
-            pos = positions.get(ticker)
-            if pos is None:
+        # 1) Update failure streaks for held positions. A pass resets
+        #    the streak (cancelling any pending exit); a real failure
+        #    extends it; a data gap (absent, or data-only reasons)
+        #    leaves it untouched.
+        for ticker, pos in positions.items():
+            ev = evals.get(ticker)
+            if ev is None:
                 continue
-            ev = exits_by_date[run_date][ticker]
-            price = ev["price_at_event"]
+            outcome = _eval_outcome(ev)
+            if outcome == "pass":
+                pos["fail_streak"] = 0
+            elif outcome == "fail":
+                pos["fail_streak"] += 1
+
+        # 2) Sells first, so exit proceeds can fund same-day entries.
+        #    Only a completed streak (confirm_days consecutive real
+        #    failures) sells; a shorter streak is a pending exit.
+        for ticker in sorted(positions):
+            pos = positions[ticker]
+            if pos["fail_streak"] < confirm_days:
+                continue
+            price = (evals.get(ticker) or {}).get("price")
             note = None
             if price is None or price <= 0:
                 price = last_price.get(ticker)
@@ -181,7 +225,7 @@ def rebuild_portfolio(conn):
                    pos["shares"], amount, realized_pnl=pnl, note=note)
             del positions[ticker]
 
-        # 2) Entries: passing today and not held (covers first flags,
+        # 3) Entries: passing today and not held (covers first flags,
         #    re-entries, and retries after a skipped buy).
         for ticker in sorted(passing - set(positions)):
             price = (evals.get(ticker) or {}).get("price")
@@ -190,8 +234,11 @@ def rebuild_portfolio(conn):
             buy(run_date, ticker, float(config.PAPER_INITIAL_BUY),
                 "buy", "entered_list", price)
 
-        # 3) Weekly DCA adds for positions held since before today that
-        #    are still passing and haven't had this week's add.
+        # 4) Weekly DCA adds for positions held since before today that
+        #    are still passing and haven't had this week's add. A
+        #    pending-exit position isn't passing, so it gets no add;
+        #    if it passes again, adds resume from that week (no
+        #    retroactive catch-up for a missed week).
         week = _iso_week(run_date)
         for ticker in sorted(passing & held_at_open & set(positions)):
             if positions[ticker]["last_dca_week"] == week:
@@ -240,6 +287,47 @@ def rebuild_portfolio(conn):
     }
 
 
+def _current_fail_streaks(conn, tickers):
+    """Failure streak per ticker as of the latest screen day.
+
+    Derived from daily_evaluations with the same rules as the replay
+    (pass resets, real failure extends, data gap leaves untouched), so
+    the display can mark pending-exit positions without a schema
+    change. Entry only happens on a pass day, which resets the streak,
+    so this matches the replay's per-position streak for held names.
+    """
+    streaks = {t: 0 for t in tickers}
+    if not streaks:
+        return streaks
+    runs_by_date = {}
+    for r in conn.execute(
+        select(db.screen_runs)
+        .where(db.screen_runs.c.status.in_(("success", "partial")))
+        .order_by(db.screen_runs.c.run_date,
+                  db.screen_runs.c.started_at,
+                  db.screen_runs.c.run_id)
+    ).mappings():
+        runs_by_date[r["run_date"]] = r["run_id"]
+    evals_by_run = {}
+    for r in conn.execute(
+        select(db.daily_evaluations)
+        .where(db.daily_evaluations.c.ticker.in_(sorted(streaks)))
+    ).mappings():
+        evals_by_run.setdefault(r["run_id"], {})[r["ticker"]] = dict(r)
+    for run_date in sorted(runs_by_date):
+        evals = evals_by_run.get(runs_by_date[run_date], {})
+        for ticker in streaks:
+            ev = evals.get(ticker)
+            if ev is None:
+                continue
+            outcome = _eval_outcome(ev)
+            if outcome == "pass":
+                streaks[ticker] = 0
+            elif outcome == "fail":
+                streaks[ticker] += 1
+    return streaks
+
+
 def load_portfolio(conn):
     """Current portfolio for display, or None if not installed/empty.
 
@@ -277,13 +365,17 @@ def load_portfolio(conn):
             p["unrealized_pnl"] / p["cost_basis"] if p["cost_basis"] else None
         )
         positions.append(p)
+    streaks = _current_fail_streaks(conn, [p["ticker"] for p in positions])
+    for p in positions:
+        p["fail_streak"] = streaks.get(p["ticker"], 0)
+        p["pending_exit"] = 0 < p["fail_streak"] < _exit_confirm_days()
     trades = [dict(r) for r in conn.execute(
         select(db.paper_trades)
         .order_by(db.paper_trades.c.trade_date.desc(),
                   db.paper_trades.c.id.desc())
     ).mappings()]
     for t in trades:
-        t["reason_label"] = REASON_LABELS.get(t["reason"], t["reason"])
+        t["reason_label"] = _reason_label(t["reason"])
     cash = snapshots[-1]["cash"]
     positions_value = sum(p["market_value"] for p in positions)
     total = cash + positions_value
@@ -304,5 +396,6 @@ def load_portfolio(conn):
         "params": {
             "initial_buy": float(config.PAPER_INITIAL_BUY),
             "weekly_dca": float(config.PAPER_WEEKLY_DCA),
+            "exit_confirm_days": _exit_confirm_days(),
         },
     }

@@ -62,8 +62,10 @@ been seeded yet.</p>
 <p class="pf-rules">Simulated {{ portfolio.starting_cash | money2 }} from
 {{ portfolio.inception_date | datefmt }}: buy {{ portfolio.params.initial_buy | money2 }}
 when a stock enters the pass list, add {{ portfolio.params.weekly_dca | money2 }}
-once a week while it keeps passing, sell the whole position when it drops
-out on a real criterion failure. Trades use recorded screen-day prices;
+once a week while it keeps passing, sell the whole position only after it
+fails on {{ portfolio.params.exit_confirm_days }} consecutive evaluated
+screen days (a single failure is a pending exit; data gaps never force a
+sale). Trades use recorded screen-day prices;
 fractional shares, no commissions. Not real money, not a recommendation.</p>
 
 {% if portfolio.spark %}
@@ -98,7 +100,7 @@ fractional shares, no commissions. Not real money, not a recommendation.</p>
   <tbody>
     {% for p in portfolio.positions %}
     <tr>
-      <td class="ticker"><a href="/stock/{{ p.ticker }}">{{ p.ticker }}</a></td>
+      <td class="ticker"><a href="/stock/{{ p.ticker }}">{{ p.ticker }}</a>{% if p.pending_exit %} <span class="sim-note">(pending exit)</span>{% endif %}</td>
       <td>{{ p.company_name or "" }}</td>
       <td class="num" data-v="{{ p.shares }}">{{ p.shares | shares }}</td>
       <td class="num" data-v="{{ p.avg_cost }}">{{ p.avg_cost | price }}</td>
