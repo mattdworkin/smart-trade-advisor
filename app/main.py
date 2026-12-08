@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
-from . import config, criteria, db, portfolio, watchlist
+from . import config, criteria, db, pad, portfolio, watchlist
 
 BASE = Path(__file__).resolve().parent
 
@@ -281,8 +281,24 @@ def names_to_review_page(request: Request):
     counts = {"passing": 0, "near": 0, "failing": 0, "outside": 0}
     for d in names or []:
         counts[d["status"]] += 1
+    pad_counts = {"qualified": 0, "failed": 0, "gap": 0}
+    for d in names or []:
+        pad_counts[d["outcome"]] += 1
+    # Like the homepage portfolio, the experiment is optional decoration:
+    # the names still render if its tables are missing.
+    pf = None
+    try:
+        with db.session() as s:
+            pf = pad.load_experiment(s.connection())
+    except Exception:  # noqa: BLE001
+        pf = None
+    if pf:
+        pf["spark"] = _sparkline(
+            [{"price": s["total_value"]} for s in pf["snapshots"]]
+        )
     ctx = _base_context(request, latest, n_ever)
-    ctx.update(names=names, counts=counts)
+    ctx.update(names=names, counts=counts, pad_counts=pad_counts,
+               portfolio=pf)
     return templates.TemplateResponse(request, "names.html", ctx)
 
 

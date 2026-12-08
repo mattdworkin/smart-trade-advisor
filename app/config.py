@@ -41,9 +41,12 @@ PAPER_EXIT_CONFIRM_DAYS = int(os.environ.get("PAPER_EXIT_CONFIRM_DAYS", "2"))
 
 # "Names to Review" watchlist: the legal-pad list from the stock-picker
 # who inspired PreRun (transcribed Dec 8, 2026; a few handwriting reads
-# are uncertain). Monitored against the frozen criteria in a separate
-# view; it never affects the pass list, ledger, or paper portfolio.
-# To update the pad, edit this one list.
+# are uncertain). Shown against the frozen criteria in a separate view,
+# and judged by its own beaten-down rules, which drive a separate paper
+# portfolio experiment (app/pad.py). It never affects the pass list,
+# ledger, or main paper portfolio. To update the pad, edit this one list.
+# A removed name stops being evaluated, so if the experiment holds it,
+# that reads as a data gap and the position stays open.
 NAMES_TO_REVIEW = [
     "STGW", "PDT", "FT", "PSUS", "PS", "POF", "KIO", "EUV", "MMD",
     "LUXE", "GE", "JPM", "AAPL", "CRWD", "PANW", "NET", "ANET",

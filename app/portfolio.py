@@ -31,9 +31,15 @@ is what makes it backfilled, idempotent (re-feeding a day cannot
 double-trade), and automatically current: the seed import
 (app/seed.py, run by feed_local.py after every daily screen) and the
 live refresh (app/refresh.py) both call it after updating the ledger.
+
+The replay and loading mechanics are shared with the beaten-down pad
+experiment (app/pad.py) through a Book: which tables to write, how to
+classify an evaluation, and what to call entries and exits. The two
+books never read or write each other's tables.
 """
 
 import json
+from collections import namedtuple
 from datetime import date
 
 from sqlalchemy import delete, inspect, select
@@ -45,7 +51,19 @@ REASON_LABELS = {
     "entered_list": "Entered list",
     "weekly_dca": "Weekly DCA",
     "exited_list": "Exited list",
+    # Beaten-down pad experiment (app/pad.py)
+    "qualified": "Qualified (beaten-down)",
+    "disqualified": "No longer qualifies",
 }
+EXIT_REASONS = ("exited_list", "disqualified")
+
+# One simulated portfolio: its three tables, the trade reasons recorded
+# for entries and exits, and outcome_of(evaluation row) returning 'pass',
+# 'fail', or 'gap'.
+Book = namedtuple(
+    "Book",
+    "trades positions snapshots entry_reason exit_reason outcome_of",
+)
 
 
 def _iso_week(iso_date):
@@ -75,18 +93,42 @@ def _eval_outcome(ev):
 
 
 def _reason_label(reason):
-    if reason == "exited_list" and _exit_confirm_days() > 1:
-        return (f"Exited list ({_exit_confirm_days()} consecutive "
-                f"failures)")
-    return REASON_LABELS.get(reason, reason)
+    label = REASON_LABELS.get(reason, reason)
+    if reason in EXIT_REASONS and _exit_confirm_days() > 1:
+        return f"{label} ({_exit_confirm_days()} consecutive failures)"
+    return label
 
 
-def tables_exist(conn):
+MAIN_BOOK = Book(
+    trades=db.paper_trades,
+    positions=db.paper_positions,
+    snapshots=db.paper_snapshots,
+    entry_reason="entered_list",
+    exit_reason="exited_list",
+    outcome_of=_eval_outcome,
+)
+
+
+def tables_exist(conn, book=MAIN_BOOK):
     insp = inspect(conn)
     return all(
-        insp.has_table(t)
-        for t in ("paper_trades", "paper_positions", "paper_snapshots")
+        insp.has_table(t.name)
+        for t in (book.trades, book.positions, book.snapshots)
     )
+
+
+def _runs_by_date(conn):
+    """One run per date: if a day was screened twice, the later run wins."""
+    runs_by_date = {}
+    for r in conn.execute(
+        select(db.screen_runs)
+        .where(db.screen_runs.c.status.in_(("success", "partial")))
+        .order_by(db.screen_runs.c.run_date,
+                  db.screen_runs.c.started_at,
+                  db.screen_runs.c.run_id)
+    ).mappings():
+        runs_by_date[r["run_date"]] = r["run_id"]
+    return runs_by_date
 
 
 def rebuild_portfolio(conn):
@@ -98,24 +140,26 @@ def rebuild_portfolio(conn):
     """
     if not tables_exist(conn):
         return None
-
-    # One run per date: if a day was screened twice, the later run wins.
-    runs_by_date = {}
-    for r in conn.execute(
-        select(db.screen_runs)
-        .where(db.screen_runs.c.status.in_(("success", "partial")))
-        .order_by(db.screen_runs.c.run_date,
-                  db.screen_runs.c.started_at,
-                  db.screen_runs.c.run_id)
-    ).mappings():
-        runs_by_date[r["run_date"]] = r["run_id"]
-    run_dates = sorted(runs_by_date)
-
+    runs_by_date = _runs_by_date(conn)
     evals_by_run = {}
     for r in conn.execute(select(db.daily_evaluations)).mappings():
         evals_by_run.setdefault(r["run_id"], {})[r["ticker"]] = dict(r)
+    return replay(conn, MAIN_BOOK, {
+        run_date: evals_by_run.get(run_id, {})
+        for run_date, run_id in runs_by_date.items()
+    })
 
-    for table in (db.paper_trades, db.paper_positions, db.paper_snapshots):
+
+def replay(conn, book, evals_by_date):
+    """Wipe and rebuild one book's tables from its evaluation history.
+
+    evals_by_date maps run_date -> {ticker: evaluation row}; each row
+    needs a "price" plus whatever book.outcome_of reads. Returns the
+    summary dict. Caller owns the transaction.
+    """
+    run_dates = sorted(evals_by_date)
+
+    for table in (book.trades, book.positions, book.snapshots):
         conn.execute(delete(table))
 
     cash = float(config.PAPER_STARTING_CASH)
@@ -178,11 +222,12 @@ def rebuild_portfolio(conn):
         return True
 
     for run_date in run_dates:
-        evals = evals_by_run.get(runs_by_date[run_date], {})
+        evals = evals_by_date[run_date]
         for ticker, ev in evals.items():
             if ev["price"] is not None:
                 last_price[ticker] = ev["price"]
-        passing = {t for t, ev in evals.items() if ev["pass"]}
+        passing = {t for t, ev in evals.items()
+                   if book.outcome_of(ev) == "pass"}
         held_at_open = set(positions)
 
         # 1) Update failure streaks for held positions. A pass resets
@@ -193,7 +238,7 @@ def rebuild_portfolio(conn):
             ev = evals.get(ticker)
             if ev is None:
                 continue
-            outcome = _eval_outcome(ev)
+            outcome = book.outcome_of(ev)
             if outcome == "pass":
                 pos["fail_streak"] = 0
             elif outcome == "fail":
@@ -212,7 +257,7 @@ def rebuild_portfolio(conn):
                 price = last_price.get(ticker)
                 note = "exit-day price unavailable; sold at last known price"
             if price is None or price <= 0:
-                record(run_date, ticker, "sell", "exited_list", None,
+                record(run_date, ticker, "sell", book.exit_reason, None,
                        0.0, 0.0,
                        note="exit confirmed but no price on record; "
                             "position held")
@@ -221,7 +266,7 @@ def rebuild_portfolio(conn):
             pnl = amount - pos["cost_basis"]
             cash += amount
             realized += pnl
-            record(run_date, ticker, "sell", "exited_list", price,
+            record(run_date, ticker, "sell", book.exit_reason, price,
                    pos["shares"], amount, realized_pnl=pnl, note=note)
             del positions[ticker]
 
@@ -232,7 +277,7 @@ def rebuild_portfolio(conn):
             if price is None:
                 price = last_price.get(ticker)
             buy(run_date, ticker, float(config.PAPER_INITIAL_BUY),
-                "buy", "entered_list", price)
+                "buy", book.entry_reason, price)
 
         # 4) Weekly DCA adds for positions held since before today that
         #    are still passing and haven't had this week's add. A
@@ -262,10 +307,10 @@ def rebuild_portfolio(conn):
         })
 
     for t in trades:
-        conn.execute(db.paper_trades.insert().values(**t))
+        conn.execute(book.trades.insert().values(**t))
     for ticker in sorted(positions):
         pos = positions[ticker]
-        conn.execute(db.paper_positions.insert().values(
+        conn.execute(book.positions.insert().values(
             ticker=ticker,
             shares=pos["shares"],
             cost_basis=pos["cost_basis"],
@@ -274,7 +319,7 @@ def rebuild_portfolio(conn):
             last_dca_week=pos["last_dca_week"],
         ))
     for s in snapshots:
-        conn.execute(db.paper_snapshots.insert().values(**s))
+        conn.execute(book.snapshots.insert().values(**s))
 
     return {
         "inception_date": run_dates[0] if run_dates else None,
@@ -287,45 +332,45 @@ def rebuild_portfolio(conn):
     }
 
 
-def _current_fail_streaks(conn, tickers):
+def fail_streaks(book, evals_by_date, tickers):
     """Failure streak per ticker as of the latest screen day.
 
-    Derived from daily_evaluations with the same rules as the replay
-    (pass resets, real failure extends, data gap leaves untouched), so
-    the display can mark pending-exit positions without a schema
-    change. Entry only happens on a pass day, which resets the streak,
-    so this matches the replay's per-position streak for held names.
+    Derived from the evaluation history with the same rules as the
+    replay (pass resets, real failure extends, data gap leaves
+    untouched), so the display can mark pending-exit positions without
+    a schema change. Entry only happens on a pass day, which resets the
+    streak, so this matches the replay's per-position streak for held
+    names.
     """
     streaks = {t: 0 for t in tickers}
-    if not streaks:
-        return streaks
-    runs_by_date = {}
-    for r in conn.execute(
-        select(db.screen_runs)
-        .where(db.screen_runs.c.status.in_(("success", "partial")))
-        .order_by(db.screen_runs.c.run_date,
-                  db.screen_runs.c.started_at,
-                  db.screen_runs.c.run_id)
-    ).mappings():
-        runs_by_date[r["run_date"]] = r["run_id"]
-    evals_by_run = {}
-    for r in conn.execute(
-        select(db.daily_evaluations)
-        .where(db.daily_evaluations.c.ticker.in_(sorted(streaks)))
-    ).mappings():
-        evals_by_run.setdefault(r["run_id"], {})[r["ticker"]] = dict(r)
-    for run_date in sorted(runs_by_date):
-        evals = evals_by_run.get(runs_by_date[run_date], {})
+    for run_date in sorted(evals_by_date):
+        evals = evals_by_date[run_date]
         for ticker in streaks:
             ev = evals.get(ticker)
             if ev is None:
                 continue
-            outcome = _eval_outcome(ev)
+            outcome = book.outcome_of(ev)
             if outcome == "pass":
                 streaks[ticker] = 0
             elif outcome == "fail":
                 streaks[ticker] += 1
     return streaks
+
+
+def _current_fail_streaks(conn, tickers):
+    """Main-portfolio failure streaks, from daily_evaluations."""
+    if not tickers:
+        return {}
+    evals_by_run = {}
+    for r in conn.execute(
+        select(db.daily_evaluations)
+        .where(db.daily_evaluations.c.ticker.in_(sorted(tickers)))
+    ).mappings():
+        evals_by_run.setdefault(r["run_id"], {})[r["ticker"]] = dict(r)
+    return fail_streaks(MAIN_BOOK, {
+        run_date: evals_by_run.get(run_id, {})
+        for run_date, run_id in _runs_by_date(conn).items()
+    }, tickers)
 
 
 def load_portfolio(conn):
@@ -337,22 +382,31 @@ def load_portfolio(conn):
     """
     if not tables_exist(conn):
         return None
-    snapshots = [dict(r) for r in conn.execute(
-        select(db.paper_snapshots)
-        .order_by(db.paper_snapshots.c.snapshot_date)
-    ).mappings()]
-    if not snapshots:
-        return None
     ledger = {
         r["ticker"]: dict(r)
         for r in conn.execute(select(db.ledger_entries)).mappings()
     }
+    return load_book(conn, MAIN_BOOK, ledger, _current_fail_streaks)
+
+
+def load_book(conn, book, entries, streaks_for):
+    """Display dict for one book, or None before its first snapshot.
+
+    entries maps ticker -> {current_price, company_name, status};
+    streaks_for(conn, tickers) returns current failure streaks.
+    """
+    snapshots = [dict(r) for r in conn.execute(
+        select(book.snapshots)
+        .order_by(book.snapshots.c.snapshot_date)
+    ).mappings()]
+    if not snapshots:
+        return None
     positions = []
     for r in conn.execute(
-        select(db.paper_positions).order_by(db.paper_positions.c.ticker)
+        select(book.positions).order_by(book.positions.c.ticker)
     ).mappings():
         p = dict(r)
-        entry = ledger.get(p["ticker"]) or {}
+        entry = entries.get(p["ticker"]) or {}
         price = entry.get("current_price")
         p["company_name"] = entry.get("company_name")
         p["status"] = entry.get("status")
@@ -365,14 +419,14 @@ def load_portfolio(conn):
             p["unrealized_pnl"] / p["cost_basis"] if p["cost_basis"] else None
         )
         positions.append(p)
-    streaks = _current_fail_streaks(conn, [p["ticker"] for p in positions])
+    streaks = streaks_for(conn, [p["ticker"] for p in positions])
     for p in positions:
         p["fail_streak"] = streaks.get(p["ticker"], 0)
         p["pending_exit"] = 0 < p["fail_streak"] < _exit_confirm_days()
     trades = [dict(r) for r in conn.execute(
-        select(db.paper_trades)
-        .order_by(db.paper_trades.c.trade_date.desc(),
-                  db.paper_trades.c.id.desc())
+        select(book.trades)
+        .order_by(book.trades.c.trade_date.desc(),
+                  book.trades.c.id.desc())
     ).mappings()]
     for t in trades:
         t["reason_label"] = _reason_label(t["reason"])

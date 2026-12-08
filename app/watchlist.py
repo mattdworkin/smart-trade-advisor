@@ -1,4 +1,4 @@
-"""Names to Review watchlist — monitoring only, never part of the screen.
+"""Names to Review watchlist — the legal pad, never part of the screen.
 
 The tickers live in config.NAMES_TO_REVIEW (the legal-pad list). On every
 screen feed/refresh, rebuild_watchlist() replaces the watchlist_evaluations
@@ -8,21 +8,25 @@ universe (too big, funds, foreign-domiciled, illiquid) get in_universe=0
 and null metrics — the view says "Outside universe" rather than showing
 stale or invented numbers.
 
-This module never touches the pass list, ledger, or paper portfolio, and
-the frozen criteria are only read (via the screener's own pass/fail
-reasons), never changed.
+Each name is shown against two sets of rules: the frozen criteria (read
+via the screener's own pass/fail reasons, never changed) and the
+beaten-down pad rules, which drive a separate paper-portfolio experiment
+(app/pad.py). Neither ever touches the pass list, ledger, or main paper
+portfolio.
 """
 
 import json
 
 from sqlalchemy import delete, select
 
-from . import config, db
+from . import config, db, pad
 
 
 def rebuild_watchlist(conn, run_date, by_ticker):
-    """Replace watchlist rows from one run's results. Returns row count,
-    or None if migration 0003 has not been applied yet."""
+    """Replace watchlist rows from one run's results, record that day's
+    pad qualifications, and replay the pad experiment. Returns row count,
+    or None if migration 0003 has not been applied yet (the experiment is
+    skipped quietly if 0004 has not)."""
     try:
         conn.execute(delete(db.watchlist_evaluations))
     except Exception:  # noqa: BLE001 — pre-migration database
@@ -53,6 +57,7 @@ def rebuild_watchlist(conn, run_date, by_ticker):
         values["pass"] = values.pop("pass_")
         conn.execute(db.watchlist_evaluations.insert().values(**values))
         n += 1
+    pad.record_and_rebuild(conn, run_date, by_ticker)
     return n
 
 
@@ -67,8 +72,10 @@ def _status(row):
 
 
 def load_watchlist(conn):
-    """Watchlist rows sorted passing, near misses, then fewest failures;
-    outside-universe names last. None if the table does not exist yet."""
+    """Watchlist rows: pad qualifiers first, then passing, near misses,
+    and fewest failures; outside-universe names last. Qualification is
+    judged from the stored metrics, so it needs no recorded history.
+    None if the table does not exist yet."""
     try:
         rows = conn.execute(select(db.watchlist_evaluations)).mappings().all()
     except Exception:  # noqa: BLE001 — pre-migration database
@@ -81,8 +88,12 @@ def load_watchlist(conn):
         except (ValueError, TypeError):
             d["reasons"] = []
         d["status"] = _status(d)
+        q = pad.qualify(d if d["in_universe"] else None)
+        d["qualified"] = q.qualified
+        d["outcome"] = q.outcome
+        d["why_not"] = q.why_not
         out.append(d)
     order = {"passing": 0, "near": 1, "failing": 2, "outside": 3}
-    out.sort(key=lambda d: (order[d["status"]], len(d["reasons"]),
-                            d["ticker"]))
+    out.sort(key=lambda d: (not d["qualified"], order[d["status"]],
+                            len(d["reasons"]), d["ticker"]))
     return out

@@ -2,14 +2,34 @@
 {% block title %}{{ product_name }} - Names to Review{% endblock %}
 {% block content %}
 <h1>Names to Review</h1>
-<p class="counts">The legal-pad watchlist, monitored against the frozen
-criteria. Separate from the pass list: nothing here is added by hand, and
-a name only joins the pass list by passing the screen on its own.</p>
+<p class="counts">The legal-pad watchlist, tested under its own beaten-down
+rules with its own simulated portfolio, and still shown against
+{{ product_name }}'s frozen criteria. Separate from the pass list: a name
+only joins the pass list by passing the screen on its own.</p>
+
+<div class="rules-box">
+  <p><strong>Beaten-down rules.</strong> A pad name qualifies on a screen
+  day when all five hold:</p>
+  <ul>
+    <li>It is in that day's evaluated universe</li>
+    <li>P/S (TTM) is under 2x</li>
+    <li>Revenue is growing</li>
+    <li>It is beaten down: down 10% or more over 6 months or over 3 months</li>
+    <li>It has not crashed: down no more than 60% over 6 months</li>
+  </ul>
+  <p>Unlike {{ product_name }}, there is <strong>no net-cash
+  requirement</strong>. That contrast is deliberate. This is a separate
+  simulation experiment: it never affects the pass list, the ledger, or the
+  main paper portfolio.</p>
+</div>
 
 {% if names %}
-<p class="counts">{{ counts.passing }} passing · {{ counts.near }} near
-miss · {{ counts.failing }} failing · {{ counts.outside }} outside
-universe</p>
+<p class="counts">Beaten-down rules: <strong>{{ pad_counts.qualified }}
+qualified</strong> · {{ pad_counts.failed }} not qualified ·
+{{ pad_counts.gap }} not judged (outside universe or data gap)<br>
+{{ product_name }} criteria: {{ counts.passing }} passing ·
+{{ counts.near }} near miss · {{ counts.failing }} failing ·
+{{ counts.outside }} outside universe</p>
 
 <table class="data sortable">
   <thead>
@@ -24,7 +44,8 @@ universe</p>
       <th data-sort="num" class="num">6M</th>
       <th data-sort="num" class="num">3M</th>
       <th data-sort="num" class="num">Max Monthly</th>
-      <th data-sort="str">Status</th>
+      <th data-sort="str">Beaten-down</th>
+      <th data-sort="str">{{ product_name }}</th>
       <th>Why</th>
     </tr>
   </thead>
@@ -42,6 +63,12 @@ universe</p>
       <td class="num {{ 'pos' if (d.ret_3m or 0) >= 0 else 'neg' }}" data-v="{{ d.ret_3m if d.ret_3m is not none else '' }}">{{ d.ret_3m | pct }}</td>
       <td class="num" data-v="{{ d.max_abs_monthly if d.max_abs_monthly is not none else '' }}">{{ d.max_abs_monthly | pct }}</td>
       <td>
+        {% if d.qualified %}<span class="pill pill-qualified">Qualified</span>
+        {% elif d.outcome == "failed" %}<span class="pill pill-out">Not qualified</span>
+        {% elif d.status == "outside" %}<span class="pill pill-outside">Not judged</span>
+        {% else %}<span class="pill pill-stale">Data gap</span>{% endif %}
+      </td>
+      <td>
         {% if d.status == "passing" %}<span class="pill pill-pass">Passing</span>
         {% elif d.status == "near" %}<span class="pill pill-near">Near miss</span>
         {% elif d.status == "failing" %}<span class="pill pill-out">Failing</span>
@@ -50,7 +77,9 @@ universe</p>
       <td class="reason">
         {% if d.status == "outside" %}Not in the evaluated universe (too
         big, a fund, or otherwise screened out before evaluation).
-        {% elif d.reasons %}{{ d.reasons | join("; ") }}
+        {% elif d.why_not or d.reasons %}
+        {% if d.why_not %}<div><strong>Beaten-down:</strong> {{ d.why_not | join("; ") }}</div>{% endif %}
+        {% if d.reasons %}<div><strong>{{ product_name }}:</strong> {{ d.reasons | join("; ") }}</div>{% endif %}
         {% else %}-{% endif %}
       </td>
     </tr>
@@ -60,5 +89,115 @@ universe</p>
 {% else %}
 <p class="empty">The watchlist has not been evaluated yet. It populates
 on the next screen feed.</p>
+{% endif %}
+
+<h2>Beaten-Down Pad Experiment: Paper Portfolio <span class="sim-note">(simulation)</span></h2>
+{% if portfolio %}
+<p class="counts">
+  Total <strong>{{ portfolio.total_value | money2 }}</strong>
+  · Cash {{ portfolio.cash | money2 }}
+  · Positions {{ portfolio.positions_value | money2 }}
+  · Return <span class="{{ 'pos' if (portfolio.total_return or 0) >= 0 else 'neg' }}">{{ portfolio.total_return | pct }}</span>
+  since {{ portfolio.inception_date | datefmt }}
+  · Realized <span class="{{ 'pos' if portfolio.realized_pnl >= 0 else 'neg' }}">{{ portfolio.realized_pnl | money2 }}</span>
+  · Unrealized <span class="{{ 'pos' if portfolio.unrealized_pnl >= 0 else 'neg' }}">{{ portfolio.unrealized_pnl | money2 }}</span>
+</p>
+<p class="pf-rules">Separate from the main paper portfolio. Simulated
+{{ portfolio.starting_cash | money2 }} from {{ portfolio.inception_date | datefmt }},
+the first day pad names were evaluated under these rules (nothing is
+backfilled): buy {{ portfolio.params.initial_buy | money2 }} when a pad name
+qualifies, add {{ portfolio.params.weekly_dca | money2 }} once a week while
+it keeps qualifying, sell the whole position only after it fails on
+{{ portfolio.params.exit_confirm_days }} consecutive evaluated screen days
+(a single failure is a pending exit; data gaps never force a sale). Trades
+use recorded screen-day prices; fractional shares, no commissions. Not real
+money, not a recommendation.</p>
+
+{% if portfolio.spark %}
+<div class="spark">
+  <svg width="{{ portfolio.spark.width }}" height="{{ portfolio.spark.height }}"
+       viewBox="0 0 {{ portfolio.spark.width }} {{ portfolio.spark.height }}">
+    <polyline points="{{ portfolio.spark.points }}" fill="none"
+              stroke="#0b5cad" stroke-width="1.5"/>
+    <circle cx="{{ portfolio.spark.last_x }}" cy="{{ portfolio.spark.last_y }}"
+            r="2.5" fill="#0b5cad"/>
+  </svg>
+  <div class="spark-meta">Total value by screen day:
+    {{ portfolio.spark.min }} - {{ portfolio.spark.max }}</div>
+</div>
+{% endif %}
+
+{# Tickers are not linked: most pad names have no ledger page. #}
+{% if portfolio.positions %}
+<table class="data sortable">
+  <thead>
+    <tr>
+      <th data-sort="str">Ticker</th>
+      <th data-sort="str">Company</th>
+      <th data-sort="num" class="num">Shares</th>
+      <th data-sort="num" class="num">Avg Cost</th>
+      <th data-sort="num" class="num">Price</th>
+      <th data-sort="num" class="num">Market Value</th>
+      <th data-sort="num" class="num">Unrealized P&amp;L</th>
+      <th data-sort="num" class="num">P&amp;L %</th>
+      <th data-sort="str" class="num">First Bought</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in portfolio.positions %}
+    <tr>
+      <td class="ticker">{{ p.ticker }}{% if p.pending_exit %} <span class="sim-note">(pending exit)</span>{% endif %}</td>
+      <td>{{ p.company_name or "" }}</td>
+      <td class="num" data-v="{{ p.shares }}">{{ p.shares | shares }}</td>
+      <td class="num" data-v="{{ p.avg_cost }}">{{ p.avg_cost | price }}</td>
+      <td class="num" data-v="{{ p.current_price or '' }}">{{ p.current_price | price }}</td>
+      <td class="num" data-v="{{ p.market_value }}">{{ p.market_value | money2 }}</td>
+      <td class="num {{ 'pos' if p.unrealized_pnl >= 0 else 'neg' }}" data-v="{{ p.unrealized_pnl }}">{{ p.unrealized_pnl | money2 }}</td>
+      <td class="num {{ 'pos' if (p.unrealized_pct or 0) >= 0 else 'neg' }}" data-v="{{ p.unrealized_pct if p.unrealized_pct is not none else '' }}">{{ p.unrealized_pct | pct }}</td>
+      <td class="num" data-v="{{ p.first_bought_date }}">{{ p.first_bought_date | datefmt }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No open paper positions.</p>
+{% endif %}
+
+<h2>Experiment Trade History</h2>
+{% if portfolio.trades %}
+<table class="data">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Ticker</th>
+      <th>Action</th>
+      <th class="num">Price</th>
+      <th class="num">Shares</th>
+      <th class="num">Amount</th>
+      <th class="num">Realized P&amp;L</th>
+      <th>Reason</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in portfolio.trades %}
+    <tr>
+      <td data-v="{{ t.trade_date }}">{{ t.trade_date | datefmt }}</td>
+      <td class="ticker">{{ t.ticker }}</td>
+      <td>{{ t.action }}</td>
+      <td class="num">{{ t.price | price }}</td>
+      <td class="num">{{ t.shares | shares }}</td>
+      <td class="num">{{ t.amount | money2 }}</td>
+      <td class="num {{ 'pos' if (t.realized_pnl or 0) >= 0 else 'neg' }}">{{ t.realized_pnl | money2 if t.realized_pnl is not none else "-" }}</td>
+      <td class="reason">{{ t.reason_label }}{% if t.note %} ({{ t.note }}){% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No trades yet.</p>
+{% endif %}
+{% else %}
+<p class="empty">The experiment has not started yet. It begins with the
+first screen feed that evaluates the pad under these rules.</p>
 {% endif %}
 {% endblock %}

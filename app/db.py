@@ -8,7 +8,7 @@ Rules this module enforces (SPEC §9, from the crash diagnosis):
 - Schema is created and evolved ONLY through the numbered SQL migrations
   in app/migrations/ (run via `python -m app.migrate`). No create_all, no
   hand-applied DDL.
-- The Core table definitions below mirror migration 0001 exactly and are
+- The Core table definitions below mirror the migrations exactly and are
   used for queries only.
 """
 
@@ -160,6 +160,25 @@ watchlist_evaluations = Table(
     Column("pass", Integer, nullable=False),
     Column("fail_reasons", Text),
 )
+
+pad_qualifications = Table(
+    "pad_qualifications", metadata,
+    Column("run_date", Text, primary_key=True),
+    Column("ticker", Text, primary_key=True),
+    Column("company_name", Text),
+    Column("qualified", Integer, nullable=False),
+    Column("outcome", Text, nullable=False),
+    Column("price", Float),
+    Column("why_not", Text),
+)
+
+# The experiment's portfolio tables have the same columns as paper_*.
+pad_paper_trades = paper_trades.to_metadata(
+    metadata, name="pad_paper_trades")
+pad_paper_positions = paper_positions.to_metadata(
+    metadata, name="pad_paper_positions")
+pad_paper_snapshots = paper_snapshots.to_metadata(
+    metadata, name="pad_paper_snapshots")
 
 _engine = None
 _Session = None
