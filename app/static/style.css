@@ -54,6 +54,11 @@ table.data tbody tr:nth-child(even) { background: #f7f7f7; }
 table.data tbody tr:hover { background: #eef3f8; }
 table.data th[data-sort] { cursor: pointer; }
 table.data th[data-sort]:hover { background: #d9e2ec; }
+table.data th[data-sort]:focus-visible {
+  outline: 2px solid #0b5cad; outline-offset: -2px;
+}
+table.data th[data-dir="asc"]::after { content: " \2191"; }
+table.data th[data-dir="desc"]::after { content: " \2193"; }
 
 td.ticker a { color: #0b5cad; font-weight: 700; text-decoration: none; }
 td.ticker a:hover { text-decoration: underline; }
