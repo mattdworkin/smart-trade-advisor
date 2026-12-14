@@ -28,7 +28,15 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 
 from . import db
-from .criteria import CRITERIA_VERSION
+from .criteria import (
+    CRITERIA_VERSION,
+    MAX_ABS_MONTHLY,
+    PS_MAX,
+    RET_3M_MAX,
+    RET_3M_MIN,
+    RET_6M_MAX,
+    RET_6M_MIN,
+)
 
 # ---------------------------------------------------------------- reasons --
 
@@ -82,7 +90,11 @@ _PCT = re.compile(r"([+-]?\d+(?:\.\d+)?)%")
 
 
 def display_reason(raw: str) -> str:
-    """Render a raw screener fail reason as a plain value-vs-threshold line."""
+    """Render a raw screener fail reason as a plain value-vs-threshold line.
+
+    Thresholds come from app/criteria.py (the single source of truth), so
+    the copy here can never drift from the screen's actual cutoffs.
+    """
     if raw is None:
         return ""
     m = _PCT.search(raw)
@@ -90,22 +102,22 @@ def display_reason(raw: str) -> str:
     if "6M return" in raw and pct:
         val = float(pct.rstrip("%"))
         if val > 0:
-            return f"6M return {pct}: ran past the +30% cap"
-        return f"6M return {pct}: fell through the -10% floor"
+            return f"6M return {pct}: ran past the {RET_6M_MAX:+.0%} cap"
+        return f"6M return {pct}: fell through the {RET_6M_MIN:+.0%} floor"
     if "3M return" in raw and pct:
         val = float(pct.rstrip("%"))
         if val > 0:
-            return f"3M return {pct}: ran past the +20% cap"
-        return f"3M return {pct}: fell through the -5% floor"
+            return f"3M return {pct}: ran past the {RET_3M_MAX:+.0%} cap"
+        return f"3M return {pct}: fell through the {RET_3M_MIN:+.0%} floor"
     if raw.startswith("P/S"):
         m2 = re.search(r"P/S\s+(\d+(?:\.\d+)?)x", raw)
         if m2:
-            return f"P/S rose to {m2.group(1)}x (cap 2.0x)"
+            return f"P/S rose to {m2.group(1)}x (cap {PS_MAX:.1f}x)"
         return raw
     if raw.startswith("revenue growth") and pct:
         return f"Revenue growth turned negative ({pct})"
     if "monthly" in raw and pct:
-        return f"Monthly move {pct}: over the 15% cap"
+        return f"Monthly move {pct}: over the {MAX_ABS_MONTHLY:.0%} cap"
     # net debt and anything else: the raw string already names values.
     return raw
 
