@@ -244,3 +244,20 @@ def run_migrations():
             )
             applied.append(path.name)
     return applied
+
+
+operations = Table(
+    "operations", metadata,
+    Column("id", Text, primary_key=True),
+    Column("kind", Text, nullable=False),
+    Column("status", Text, nullable=False),
+    Column("idempotency_key", Text, nullable=False, unique=True),
+    Column("spec_json", Text, nullable=False),
+    Column("spec_hash", Text, nullable=False),
+    Column("result_json", Text),
+    Column("error", Text),
+    Column("warnings", Text, nullable=False),
+    Column("trace_json", Text, nullable=False),
+    Column("created_at", Text, nullable=False),
+    Column("updated_at", Text, nullable=False),
+)

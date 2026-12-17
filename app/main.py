@@ -9,16 +9,18 @@ job (app/refresh.py), which this process never imports.
 """
 
 import html
+import hmac
+import os
 from datetime import date, datetime
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, select
+from sqlalchemy import select
 
-from . import config, criteria, db, pad, portfolio, watchlist
+from . import config, criteria, db, lake, operations, pad, portfolio, research, watchlist
 
 BASE = Path(__file__).resolve().parent
 
@@ -131,13 +133,6 @@ def _entries(s, status=None):
     return out
 
 
-def _entry_count(s):
-    # Count in SQL instead of loading every ledger row just to len() it.
-    return s.execute(
-        select(func.count()).select_from(db.ledger_entries)
-    ).scalar_one()
-
-
 def _base_context(request, latest_run, n_ever):
     is_seed = bool(latest_run and latest_run["run_id"].startswith("seed-"))
     return {
@@ -218,10 +213,8 @@ def index(request: Request):
         with db.session() as s:
             latest = _latest_run(s)
             passing = _entries(s, status="passing")
-            n_ever = _entry_count(s)
+            n_ever = len(_entries(s))
             # Current market cap lives on the latest daily evaluation.
-            # Only passing tickers are shown, so only fetch their rows
-            # (and only the columns used) instead of every evaluation.
             run_dates = {
                 r.run_id: r.run_date
                 for r in s.execute(
@@ -229,16 +222,9 @@ def index(request: Request):
                 ).all()
             }
             latest_eval = {}
-            eval_rows = []
-            if passing:
-                eval_rows = s.execute(
-                    select(db.daily_evaluations.c.ticker,
-                           db.daily_evaluations.c.run_id,
-                           db.daily_evaluations.c.mcap)
-                    .where(db.daily_evaluations.c.ticker.in_(
-                        [e["ticker"] for e in passing]))
-                ).mappings().all()
-            for r in eval_rows:
+            for r in s.execute(
+                select(db.daily_evaluations)
+            ).mappings().all():
                 d = dict(r)
                 d["run_date"] = run_dates.get(d["run_id"])
                 cur = latest_eval.get(d["ticker"])
@@ -290,7 +276,7 @@ def names_to_review_page(request: Request):
     try:
         with db.session() as s:
             latest = _latest_run(s)
-            n_ever = _entry_count(s)
+            n_ever = len(_entries(s))
             names = watchlist.load_watchlist(s.connection())
     except Exception:  # store missing/unreachable -> empty state, not 500
         latest, n_ever, names = None, 0, None
@@ -385,3 +371,42 @@ def stock_page(request: Request, ticker: str):
         ),
     )
     return templates.TemplateResponse(request, "stock.html", ctx)
+
+
+@app.get("/api/research/spec")
+def research_spec():
+    return research.PaperStrategySpec().describe()
+
+
+@app.post("/api/operations")
+def create_operation(body: dict, request: Request):
+    token = os.environ.get("PRERUN_OPERATIONS_TOKEN", "")
+    if not token or not hmac.compare_digest(request.headers.get("x-prerun-token", ""), token):
+        raise HTTPException(403, "Operation submission disabled or unauthorized")
+    if set(body) != {"kind", "spec", "idempotency_key"}:
+        raise HTTPException(422, "Expected kind, spec and idempotency_key")
+    try:
+        job = operations.submit(**body)
+    except operations.Conflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return operations.run_operation(job["id"])
+
+
+@app.get("/api/operations/{operation_id}")
+def operation(operation_id: str):
+    job = operations.get(operation_id)
+    if job is None:
+        raise HTTPException(404, "Unknown operation")
+    return job
+
+
+@app.get("/api/operations")
+def operation_list(limit: int = 20):
+    return operations.list_operations(limit)
+
+
+@app.get("/api/lake/schema")
+def lake_schema():
+    return lake.schema()

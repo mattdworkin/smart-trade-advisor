@@ -64,18 +64,6 @@ The portfolio is a deterministic replay of ledger history
 backfilled from Nov 17, 2026 and re-feeding a day never double-trades.
 Simulated money only — not a recommendation.
 
-## Beaten-down pad experiment (simulation)
-
-`/names-to-review` tests the legal-pad names under their own rules
-(`app/pad.py`): in the evaluated universe, P/S < 2x, revenue growing,
-down at least 10% over 6 or 3 months, and down no more than 60% over 6
-months. There is deliberately no net-cash requirement. Qualifiers drive
-a second paper portfolio with the same mechanics and parameters as the
-one above, replayed from daily history that starts at the first recorded
-evaluation. It never affects the pass list, ledger, or main portfolio.
-
-Tests: `python -m unittest discover -s tests`
-
 ## Running locally
 
 ```bash
@@ -110,6 +98,7 @@ incarnation of this project died repeatedly on Render with exit status
 is the fix.)
 
 ## Layout
+See [research architecture](docs/architecture.md) for migration, API and tool usage.
 
 ```
 app/
@@ -120,6 +109,10 @@ app/
   seed.py       one-time import of the Nov 17–27, 2026 run history
   refresh.py    the refresh job (full screen / price-only)
   db.py         lazy engine + versioned migration runner
+  research.py   validated paper strategies, replay, sweeps, folds and checks
+  operations.py durable research jobs shared by HTTP and stdio
+  lake.py       local compressed column export and read-only queries
+  mcp_server.py paper research tools over JSON-RPC stdio
   migrations/   numbered SQL migrations
   main.py       FastAPI app: /, /ledger, /stock/{ticker}, /health
   templates/    server-rendered pages

@@ -162,11 +162,45 @@ def replay(conn, book, evals_by_date):
     for table in (book.trades, book.positions, book.snapshots):
         conn.execute(delete(table))
 
-    cash = float(config.PAPER_STARTING_CASH)
+    trades, positions, snapshots, cash, realized = simulate(
+        evals_by_date, book.outcome_of, book.entry_reason, book.exit_reason,
+        float(config.PAPER_STARTING_CASH), float(config.PAPER_INITIAL_BUY),
+        float(config.PAPER_WEEKLY_DCA), _exit_confirm_days(),
+    )
+    for t in trades:
+        conn.execute(book.trades.insert().values(**t))
+    for ticker in sorted(positions):
+        pos = positions[ticker]
+        conn.execute(book.positions.insert().values(
+            ticker=ticker,
+            shares=pos["shares"],
+            cost_basis=pos["cost_basis"],
+            avg_cost=pos["cost_basis"] / pos["shares"],
+            first_bought_date=pos["first_bought_date"],
+            last_dca_week=pos["last_dca_week"],
+        ))
+    for s in snapshots:
+        conn.execute(book.snapshots.insert().values(**s))
+
+    return {
+        "inception_date": run_dates[0] if run_dates else None,
+        "as_of": run_dates[-1] if run_dates else None,
+        "cash": cash,
+        "positions": len(positions),
+        "trades": len(trades),
+        "total_value": snapshots[-1]["total_value"] if snapshots else cash,
+        "realized_pnl": realized,
+    }
+
+
+def simulate(evals_by_date, outcome_of, entry_reason, exit_reason,
+             starting_cash, initial_buy, weekly_dca, confirm_days):
+    """Pure replay shared by the database writer and offline research."""
+    run_dates = sorted(evals_by_date)
+    cash = starting_cash
     realized = 0.0
     positions = {}   # ticker -> {shares, cost_basis, first_bought_date,
                      #            last_dca_week, fail_streak}
-    confirm_days = _exit_confirm_days()
     last_price = {}  # ticker -> last recorded screen-day price
     trades = []
     snapshots = []
@@ -227,7 +261,7 @@ def replay(conn, book, evals_by_date):
             if ev["price"] is not None:
                 last_price[ticker] = ev["price"]
         passing = {t for t, ev in evals.items()
-                   if book.outcome_of(ev) == "pass"}
+                   if outcome_of(ev) == "pass"}
         held_at_open = set(positions)
 
         # 1) Update failure streaks for held positions. A pass resets
@@ -238,7 +272,7 @@ def replay(conn, book, evals_by_date):
             ev = evals.get(ticker)
             if ev is None:
                 continue
-            outcome = book.outcome_of(ev)
+            outcome = outcome_of(ev)
             if outcome == "pass":
                 pos["fail_streak"] = 0
             elif outcome == "fail":
@@ -257,7 +291,7 @@ def replay(conn, book, evals_by_date):
                 price = last_price.get(ticker)
                 note = "exit-day price unavailable; sold at last known price"
             if price is None or price <= 0:
-                record(run_date, ticker, "sell", book.exit_reason, None,
+                record(run_date, ticker, "sell", exit_reason, None,
                        0.0, 0.0,
                        note="exit confirmed but no price on record; "
                             "position held")
@@ -266,7 +300,7 @@ def replay(conn, book, evals_by_date):
             pnl = amount - pos["cost_basis"]
             cash += amount
             realized += pnl
-            record(run_date, ticker, "sell", book.exit_reason, price,
+            record(run_date, ticker, "sell", exit_reason, price,
                    pos["shares"], amount, realized_pnl=pnl, note=note)
             del positions[ticker]
 
@@ -276,8 +310,8 @@ def replay(conn, book, evals_by_date):
             price = (evals.get(ticker) or {}).get("price")
             if price is None:
                 price = last_price.get(ticker)
-            buy(run_date, ticker, float(config.PAPER_INITIAL_BUY),
-                "buy", book.entry_reason, price)
+            buy(run_date, ticker, initial_buy,
+                "buy", entry_reason, price)
 
         # 4) Weekly DCA adds for positions held since before today that
         #    are still passing and haven't had this week's add. A
@@ -291,7 +325,7 @@ def replay(conn, book, evals_by_date):
             price = (evals.get(ticker) or {}).get("price")
             if price is None:
                 price = last_price.get(ticker)
-            buy(run_date, ticker, float(config.PAPER_WEEKLY_DCA),
+            buy(run_date, ticker, weekly_dca,
                 "add", "weekly_dca", price)
 
         positions_value = sum(
@@ -306,30 +340,7 @@ def replay(conn, book, evals_by_date):
             "realized_pnl": realized,
         })
 
-    for t in trades:
-        conn.execute(book.trades.insert().values(**t))
-    for ticker in sorted(positions):
-        pos = positions[ticker]
-        conn.execute(book.positions.insert().values(
-            ticker=ticker,
-            shares=pos["shares"],
-            cost_basis=pos["cost_basis"],
-            avg_cost=pos["cost_basis"] / pos["shares"],
-            first_bought_date=pos["first_bought_date"],
-            last_dca_week=pos["last_dca_week"],
-        ))
-    for s in snapshots:
-        conn.execute(book.snapshots.insert().values(**s))
-
-    return {
-        "inception_date": run_dates[0] if run_dates else None,
-        "as_of": run_dates[-1] if run_dates else None,
-        "cash": cash,
-        "positions": len(positions),
-        "trades": len(trades),
-        "total_value": snapshots[-1]["total_value"] if snapshots else cash,
-        "realized_pnl": realized,
-    }
+    return trades, positions, snapshots, cash, realized
 
 
 def fail_streaks(book, evals_by_date, tickers):
