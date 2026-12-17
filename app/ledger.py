@@ -22,6 +22,7 @@ Core rules implemented here:
 """
 
 import json
+import math
 import re
 from datetime import datetime, timezone
 
@@ -128,27 +129,35 @@ def _now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _f(v):
-    """Coerce numpy/None numerics to plain float-or-None."""
+def finite_float(v):
+    """Coerce numpy/None numerics to plain finite float-or-None.
+
+    NaN and +/-inf become None (a data gap), never a stored metric:
+    SQLite silently nulls NaN but Postgres stores it, templates would
+    render "$nan"/"$inf", and an inf price reaches the paper-portfolio
+    replay as a zero-share buy that crashes on avg_cost. This only
+    sanitizes storage/display values; pass/fail is decided upstream
+    by the frozen screen and is not touched here.
+    """
     if v is None:
         return None
     try:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    return None if f != f else f  # NaN -> None
+    return f if math.isfinite(f) else None
 
 
 def _metrics(res):
     return {
-        "price": _f(res.get("price")),
-        "ps_ttm": _f(res.get("ps_ttm")),
-        "net_cash": _f(res.get("net_cash")),
-        "rev_growth": _f(res.get("rev_growth")),
-        "ret_6m": _f(res.get("ret_6m")),
-        "ret_3m": _f(res.get("ret_3m")),
-        "max_abs_monthly": _f(res.get("max_abs_monthly")),
-        "mcap": _f(res.get("mcap")),
+        "price": finite_float(res.get("price")),
+        "ps_ttm": finite_float(res.get("ps_ttm")),
+        "net_cash": finite_float(res.get("net_cash")),
+        "rev_growth": finite_float(res.get("rev_growth")),
+        "ret_6m": finite_float(res.get("ret_6m")),
+        "ret_3m": finite_float(res.get("ret_3m")),
+        "max_abs_monthly": finite_float(res.get("max_abs_monthly")),
+        "mcap": finite_float(res.get("mcap")),
     }
 
 
