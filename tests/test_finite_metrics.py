@@ -107,5 +107,47 @@ class IngestionTest(unittest.TestCase):
             self.assertEqual(pad_row["outcome"], "gap")
 
 
+class SimulateNonFinitePriceTest(unittest.TestCase):
+    """simulate() itself must survive a non-finite recorded price.
+
+    Ingestion sanitizes new rows, but the replay also runs over legacy
+    or hand-edited evaluations: an inf entry price used to record a
+    zero-share buy (crashing avg_cost), and a NaN price passed every
+    ``price <= 0`` guard and poisoned cash with NaN.
+    """
+
+    def simulate(self, evals_by_date):
+        return portfolio.simulate(
+            evals_by_date, lambda ev: ev["outcome"], "entered_list",
+            "exited_list", 10000.0, 1000.0, 100.0, 2)
+
+    def test_non_finite_entry_price_is_skipped_not_traded(self):
+        for bad in (INF, NAN, -INF):
+            trades, positions, snapshots, cash, _ = self.simulate({
+                "2026-12-07": {"ACME": {"price": bad, "outcome": "pass"}},
+            })
+            self.assertEqual(positions, {}, bad)
+            self.assertEqual(cash, 10000.0, bad)
+            self.assertEqual(trades[0]["shares"], 0.0, bad)
+            self.assertTrue(math.isfinite(snapshots[0]["total_value"]), bad)
+
+    def test_non_finite_price_falls_back_to_last_known(self):
+        # Buy at 10, then two failing days priced inf/NaN: the exit
+        # confirms on day 3 and sells at the last usable price (10),
+        # so cash is whole again and no NaN reaches the snapshots.
+        trades, positions, snapshots, cash, realized = self.simulate({
+            "2026-12-07": {"ACME": {"price": 10.0, "outcome": "pass"}},
+            "2026-12-08": {"ACME": {"price": INF, "outcome": "fail"}},
+            "2026-12-09": {"ACME": {"price": NAN, "outcome": "fail"}},
+        })
+        self.assertEqual(positions, {})
+        self.assertEqual(cash, 10000.0)
+        self.assertEqual(realized, 0.0)
+        sell = trades[-1]
+        self.assertEqual((sell["action"], sell["price"]), ("sell", 10.0))
+        self.assertTrue(all(math.isfinite(s["total_value"])
+                            for s in snapshots))
+
+
 if __name__ == "__main__":
     unittest.main()
