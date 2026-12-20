@@ -48,6 +48,24 @@ class Replay(unittest.TestCase):
         self.assertAlmostEqual(result["statistics"]["percent_change"], 10)
         self.assertAlmostEqual(result["benchmark"]["percent_change"], -50)
 
+    def test_nonfinite_benchmark_prices(self):
+        # A later inf/NaN recorded price is missing data, not a benchmark
+        # move: the benchmark keeps the last usable price (11 vs base 10).
+        for bad in (float("inf"), float("nan")):
+            runs, rows = sample()
+            rows[-1]["price"] = bad
+            result = research.backtest(runs, rows, Spec(65, 52, 20, 2))
+            self.assertAlmostEqual(result["benchmark"]["percent_change"], 10)
+            json.dumps(result, allow_nan=False)  # strict-JSON safe
+        # An inf first-day price cannot anchor the benchmark at all.
+        runs, rows = sample()
+        rows[0]["price"] = float("inf")
+        result = research.backtest(runs, rows, Spec(65, 52, 20, 2))
+        self.assertEqual(result["benchmark"]["label"], "Cash")
+        self.assertEqual(result["benchmark"]["tickers"], [])
+        self.assertEqual(result["benchmark"]["percent_change"], 0)
+        json.dumps(result, allow_nan=False)
+
     def test_absent_and_reset(self):
         runs, rows = sample()
         rows.pop(3)
