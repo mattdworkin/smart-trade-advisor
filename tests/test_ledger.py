@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.ledger import display_reason  # noqa: E402
+from app.ledger import classify, display_reason, normalize_reasons  # noqa: E402
 
 
 class DisplayReasonTest(unittest.TestCase):
@@ -46,6 +46,32 @@ class DisplayReasonTest(unittest.TestCase):
             display_reason("net debt (cash $0.1B vs debt $0.5B)"),
             "net debt (cash $0.1B vs debt $0.5B)")
         self.assertEqual(display_reason(None), "")
+
+
+class NormalizeReasonsTest(unittest.TestCase):
+    """Malformed fail_reasons must read as a data gap, never a dropout."""
+
+    def test_well_formed_passes_through(self):
+        reasons = ["P/S 2.50x >= 2.0x", "P/S unavailable"]
+        self.assertEqual(normalize_reasons(reasons), reasons)
+        self.assertEqual(classify(reasons),
+                         (["P/S 2.50x >= 2.0x"], ["P/S unavailable"]))
+
+    def test_bare_string_is_one_reason_not_characters(self):
+        # Iterating the string used to yield single-character "real"
+        # failures, turning a data gap into a dropout.
+        self.assertEqual(normalize_reasons("P/S unavailable"),
+                         ["P/S unavailable"])
+        self.assertEqual(classify("P/S unavailable"),
+                         ([], ["P/S unavailable"]))
+        self.assertEqual(normalize_reasons(""), [])
+
+    def test_malformed_shapes_are_no_recorded_reason(self):
+        for bad in (None, 123, 4.5, {"P/S high": True}):
+            self.assertEqual(normalize_reasons(bad), [], repr(bad))
+            self.assertEqual(classify(bad), ([], []), repr(bad))
+        self.assertEqual(
+            normalize_reasons([123, None, "P/S high"]), ["P/S high"])
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ import json
 from sqlalchemy import delete, select
 
 from . import config, db, pad
-from .ledger import finite_float
+from .ledger import finite_float, normalize_reasons
 
 
 def rebuild_watchlist(conn, run_date, by_ticker):
@@ -59,7 +59,8 @@ def rebuild_watchlist(conn, run_date, by_ticker):
                 ret_3m=finite_float(r.get("ret_3m")),
                 max_abs_monthly=finite_float(r.get("max_abs_monthly")),
                 pass_=1 if r.get("pass") else 0,
-                fail_reasons=json.dumps(r.get("fail_reasons") or []),
+                fail_reasons=json.dumps(
+                    normalize_reasons(r.get("fail_reasons"))),
             )
         # "pass" is a Python keyword; the column name is still "pass".
         values["pass"] = values.pop("pass_")
@@ -92,7 +93,11 @@ def load_watchlist(conn):
     for r in rows:
         d = dict(r)
         try:
-            d["reasons"] = json.loads(d.get("fail_reasons") or "[]")
+            # A legacy row holding a bare string/number instead of a JSON
+            # list must not be read character-by-character (or crash
+            # len() in _status); normalize to a list of strings.
+            d["reasons"] = normalize_reasons(
+                json.loads(d.get("fail_reasons") or "[]"))
         except (ValueError, TypeError):
             d["reasons"] = []
         d["status"] = _status(d)

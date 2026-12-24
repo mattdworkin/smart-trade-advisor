@@ -59,10 +59,27 @@ def is_data_reason(reason: str) -> bool:
     )
 
 
+def normalize_reasons(reasons):
+    """Coerce a stored/produced fail_reasons value to a list of strings.
+
+    Well-formed input (a list of strings) passes through unchanged. A
+    bare string is one reason, not an iterable of characters -- iterating
+    it turned "P/S unavailable" into single-character "real" failures and
+    a data gap into a dropout. Anything else malformed (a number, a dict,
+    non-string items in a legacy/hand-edited row) is dropped, so it reads
+    as no recorded reason -- a data gap, never a thesis change.
+    """
+    if isinstance(reasons, str):
+        reasons = [reasons] if reasons else []
+    if not isinstance(reasons, (list, tuple)):
+        return []
+    return [r for r in reasons if isinstance(r, str)]
+
+
 def classify(reasons):
     """Split raw fail reasons into (real_failures, data_failures)."""
     real, data = [], []
-    for r in reasons or []:
+    for r in normalize_reasons(reasons):
         (data if is_data_reason(r) else real).append(r)
     return real, data
 
@@ -200,7 +217,7 @@ def apply_evaluation(conn, run_id, run_date, res):
 
     entry = get_entry(conn, ticker)
     mets = _metrics(res)
-    reasons = list(res.get("fail_reasons") or [])
+    reasons = normalize_reasons(res.get("fail_reasons"))
     passed = bool(res.get("pass"))
     real_reasons, _data_reasons = classify(reasons)
 
