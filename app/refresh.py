@@ -13,6 +13,7 @@ imports this module.
 
 import argparse
 import json
+import math
 import logging
 import sys
 from datetime import date, datetime, timezone
@@ -87,6 +88,25 @@ def full_refresh(as_of=None):
     return 0
 
 
+def _price_update(price, flag_price):
+    """(price, pct_since_flag) for a usable quote, else None.
+
+    dropna() removes NaN closes but not inf, and a stored flag price can
+    be inf/NaN/negative: writing those through would poison
+    current_price/pct_since_flag with inf/NaN instead of leaving the
+    last good values in place. Non-positive prices are not quotes.
+    """
+    try:
+        price, flag_price = float(price), float(flag_price)
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(price) and math.isfinite(flag_price)):
+        return None
+    if price <= 0 or flag_price <= 0:
+        return None
+    return price, price / flag_price - 1
+
+
 def price_only_refresh():
     """Update current_price / pct_since_flag for ledger tickers only.
 
@@ -115,15 +135,18 @@ def price_only_refresh():
                 series = closes[ticker].dropna()
             except Exception:  # noqa: BLE001
                 continue
-            if series.empty or not flag_price:
+            if series.empty:
                 continue
-            price = float(series.iloc[-1])
+            update = _price_update(series.iloc[-1], flag_price)
+            if update is None:
+                continue
+            price, pct_since_flag = update
             conn.execute(
                 db.ledger_entries.update()
                 .where(db.ledger_entries.c.ticker == ticker)
                 .values(
                     current_price=price,
-                    pct_since_flag=price / flag_price - 1,
+                    pct_since_flag=pct_since_flag,
                     updated_at=datetime.now(timezone.utc).isoformat(),
                 )
             )
