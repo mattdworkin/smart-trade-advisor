@@ -5,6 +5,7 @@ import gzip
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import zlib
 
 from sqlalchemy import select
 
@@ -47,6 +48,37 @@ def export(conn, root=ROOT):
     return manifest
 
 
+def _manifest_days(index, table):
+    """Partition days for one table, or ValueError if the manifest is
+    not the shape export() writes (a corrupt manifest must not leak
+    KeyError/TypeError or yield duplicate partitions)."""
+    try:
+        manifest = json.loads(index.read_text())
+    except (OSError, ValueError) as exc:
+        raise ValueError("Lake manifest is corrupt; re-export the lake") from exc
+    days = manifest.get(table) if isinstance(manifest, dict) else None
+    if not isinstance(days, list) or any(not isinstance(d, str) for d in days):
+        raise ValueError("Lake manifest is corrupt; re-export the lake")
+    try:
+        parsed = [date.fromisoformat(d).isoformat() for d in days]
+    except ValueError as exc:
+        raise ValueError("Lake manifest is corrupt; re-export the lake") from exc
+    if len(set(parsed)) != len(parsed):
+        raise ValueError("Lake manifest lists a partition twice; "
+                         "re-export the lake")
+    return parsed
+
+
+def _read_column(path):
+    try:
+        with gzip.open(path, "rt") as stream:
+            return [json.loads(line) for line in stream]
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
+        raise ValueError(
+            f"Lake column {path.parent.parent.name}/{path.parent.name}/"
+            f"{path.name} is missing or corrupt; re-export the lake") from exc
+
+
 def query(table, columns=None, filters=None, limit=100, *, root=ROOT):
     allowed = schema().get(table) if isinstance(table, str) else None
     if not allowed:
@@ -63,12 +95,18 @@ def query(table, columns=None, filters=None, limit=100, *, root=ROOT):
     index = root / "manifest.json"
     if not index.exists():
         raise ValueError("Export the lake first")
-    for day in json.loads(index.read_text())[table]:
-        folder = root / table / date.fromisoformat(day).isoformat()
+    for day in _manifest_days(index, table):
+        folder = root / table / day
         values = {}
         for col in set(columns) | filters.keys():
-            with gzip.open(folder / (col + ".jsonl.gz"), "rt") as stream:
-                values[col] = [json.loads(line) for line in stream]
+            values[col] = _read_column(folder / (col + ".jsonl.gz"))
+        # Columns of one partition are written row-aligned; unequal
+        # lengths mean a truncated/corrupt export. Refuse rather than
+        # silently dropping (or crashing on) the tail rows.
+        if len({len(v) for v in values.values()}) > 1:
+            raise ValueError(
+                f"Lake partition {table}/{day} has mismatched column "
+                "lengths; re-export the lake")
         for i in range(len(values[columns[0]])):
             if all(values[c][i] == v for c, v in filters.items()):
                 result["rows"].append({c: values[c][i] for c in columns})
