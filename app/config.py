@@ -9,6 +9,7 @@ when the first database touch happens (lazily, per request/job — never at
 import or startup; see SPEC §9 rule 1).
 """
 
+import math
 import os
 from pathlib import Path
 
@@ -31,13 +32,48 @@ DATABASE_URL = os.environ.get(
 # Paper portfolio simulation parameters (app/portfolio.py). Simulated
 # money only; changing these replays history under the new parameters on
 # the next feed/refresh, since the portfolio is a deterministic replay.
-PAPER_STARTING_CASH = float(os.environ.get("PAPER_STARTING_CASH", "100000"))
-PAPER_INITIAL_BUY = float(os.environ.get("PAPER_INITIAL_BUY", "5000"))
-PAPER_WEEKLY_DCA = float(os.environ.get("PAPER_WEEKLY_DCA", "1000"))
+def _env_float(name, default, *, minimum, exclusive=False):
+    """A PAPER_* amount from the environment, validated at import.
+
+    float() alone accepts "nan"/"inf" and negatives, which would poison
+    every replayed balance instead of failing where the typo was made.
+    """
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a number, got {raw!r}") from None
+    if not math.isfinite(value) or value < minimum \
+            or (exclusive and value == minimum):
+        bound = f"> {minimum:g}" if exclusive else f">= {minimum:g}"
+        raise ValueError(f"{name} must be finite and {bound}, got {raw!r}")
+    return value
+
+
+def _env_int(name, default, *, minimum):
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be an integer, got {raw!r}") from None
+    if value < minimum:
+        raise ValueError(f"{name} must be >= {minimum}, got {raw!r}")
+    return value
+
+
+PAPER_STARTING_CASH = _env_float("PAPER_STARTING_CASH", 100000.0,
+                                 minimum=0.0, exclusive=True)
+# Zero is legitimate for these two: it turns that leg of the simulation off.
+PAPER_INITIAL_BUY = _env_float("PAPER_INITIAL_BUY", 5000.0, minimum=0.0)
+PAPER_WEEKLY_DCA = _env_float("PAPER_WEEKLY_DCA", 1000.0, minimum=0.0)
 # Whipsaw smoothing: a held position is sold only after this many
 # consecutive evaluated screen days with a real criterion failure.
 # Data-gap days neither count toward nor reset the streak.
-PAPER_EXIT_CONFIRM_DAYS = int(os.environ.get("PAPER_EXIT_CONFIRM_DAYS", "2"))
+PAPER_EXIT_CONFIRM_DAYS = _env_int("PAPER_EXIT_CONFIRM_DAYS", 2, minimum=1)
 
 # "Names to Review" watchlist: the legal-pad list from the stock-picker
 # who inspired PreRun (transcribed Dec 8, 2026; a few handwriting reads
