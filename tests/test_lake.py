@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
+
+from sqlalchemy import Column, MetaData, String, Table
 
 from app import lake
 
@@ -64,6 +67,53 @@ class LakeQueryTest(unittest.TestCase):
         (folder / "status.jsonl.gz").write_bytes(b"not gzip")
         with self.assertRaises(ValueError):
             lake.query("screen_runs", ["run_id", "status"], root=self.root)
+
+
+    def test_failed_export_leaves_previous_export_untouched(self):
+        # A corrupt row (NaN) fails serialization partway through a
+        # partition; the previous export must survive intact instead
+        # of new columns sitting beside old ones under the old manifest.
+        metadata = MetaData()
+        tables = {
+            "screen_runs": Table(
+                "screen_runs", metadata, Column("run_id", String),
+                Column("run_date", String), Column("status", String)),
+            "daily_evaluations": Table(
+                "daily_evaluations", metadata, Column("run_id", String),
+                Column("ticker", String)),
+        }
+
+        class Result:
+            def __init__(self, rows):
+                self.rows = rows
+
+            def mappings(self):
+                return self.rows
+
+        class Conn:
+            def __init__(self, rows):
+                self.rows = rows
+
+            def execute(self, statement):
+                return Result(self.rows[statement.get_final_froms()[0].name])
+
+        good = {"screen_runs": [{"run_id": "r1", "run_date": DAY,
+                                 "status": "success"}],
+                "daily_evaluations": [{"run_id": "r1", "ticker": "AAA"}]}
+        bad = {"screen_runs": [{"run_id": "r9", "run_date": DAY,
+                                "status": float("nan")}],
+               "daily_evaluations": []}
+        with mock.patch.object(lake, "TABLES", tables):
+            lake.export(Conn(good), root=self.root)
+            manifest = (self.root / "manifest.json").read_bytes()
+            with self.assertRaises(ValueError):
+                lake.export(Conn(bad), root=self.root)
+            self.assertEqual((self.root / "manifest.json").read_bytes(),
+                             manifest)
+            result = lake.query("screen_runs", ["run_id", "status"],
+                                root=self.root)
+            self.assertEqual(result["rows"],
+                             [{"run_id": "r1", "status": "success"}])
 
 
 if __name__ == "__main__":
