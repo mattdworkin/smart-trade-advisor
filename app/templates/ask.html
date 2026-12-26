@@ -1,0 +1,11 @@
+<form id="ask" autocomplete="off">
+  <div><label for="ask-question">Ask PreRun</label> <span role="status">Metrics only</span></div>
+  <div class="ask-line">
+    <input id="ask-question" name="question" maxlength="180" placeholder="Ask about a pass, near misses or lessons…" required>
+    <button>Ask ↗</button>
+  </div>
+  {% if passing %}<button formnovalidate value="Why is {{ passing[0].ticker }} passing?">Why {{ passing[0].ticker }}?</button>{% endif %}
+  {% for q in ["What almost passed?", "Explain lessons", "Closest-limit risks"] %}<button formnovalidate value="{{ q }}">{{ q }}</button>{% endfor %}
+  <output aria-live="polite"></output>
+</form>
+<script type="module" src="/static/ask.js"></script>

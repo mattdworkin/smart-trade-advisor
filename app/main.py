@@ -450,3 +450,28 @@ def operation_list(limit: int = 20):
 @app.get("/api/lake/schema")
 def lake_schema():
     return lake.schema()
+
+
+@app.post("/api/ask")
+def ask_panel(body: dict):
+    from fastapi.responses import StreamingResponse
+    from . import ask
+
+    question = body.get("question")
+    if not isinstance(question, str) or len(question) > 180:
+        raise HTTPException(422, "Expected a short question.")
+    try:
+        kind, ticker = ask.intent(question)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    with db.session() as s:
+        latest = _latest_run(s)
+        entries, report = [], None
+        if kind in ("why", "risk"):
+            entries = _entries(s, status="passing")
+            lessons.explain(entries, latest, _caps(s, latest))
+        elif latest:
+            report = lessons.report(*lessons.history(s, [], include_summaries=True))
+        data = ask.snapshot(kind, ticker, latest, entries, report, distance, fmt_pct)
+    return StreamingResponse(ask.stream(kind, data), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})

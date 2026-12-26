@@ -102,3 +102,17 @@ nav a{min-height:36px}
 html.busy:before{content:"";position:fixed;top:0;height:3px;width:100%;background:var(--mint);z-index:8;transform-origin:left;animation:load 2s ease-out both}
 @keyframes load{from{transform:scaleX(.05)}to{transform:scaleX(.95)}}
 }
+
+#ask{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}
+#ask label{font-weight:700;font-size:17px}
+#ask span{color:var(--muted);font-size:12px;margin-left:10px}
+.ask-line{display:flex;gap:8px;margin:12px 0 6px}
+#ask input,#ask button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+#ask input{flex:1;min-width:0}
+#ask button{cursor:pointer;margin:3px 3px 3px 0;font-size:13px;color:var(--mint)}
+#ask .ask-line button{background:var(--mint);color:var(--bg);font-weight:700;margin:0;padding-inline:20px}
+#ask button:hover{border-color:var(--mint)}
+#ask article{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#ask h3{margin:6px 0 10px}
+#ask .ask-note{color:var(--gold);font-size:13px}
+.ask-scroll{overflow:auto;max-height:340px}

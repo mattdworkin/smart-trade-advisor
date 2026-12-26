@@ -8,6 +8,7 @@
 {% set peak = trend|map(attribute='passed_count')|select('number')|max|default(1) or 1 %}
 {% for day,n in trend %}<i title="{{ day }} · {{ n }}" style="height:{{ (n or 0)*100/peak }}%"><span>{{ n if n is not none else '—' }}</span></i>{% endfor %}</div>
 <div class="axis">{{ trend[0][0]|datefmt }}<span>{{ trend[-1][0]|datefmt }}</span></div></div>{% endif %}</div>
+{% include "ask.html" %}
 <h2>Qualifying stocks</h2>
 {% if passing %}<p>Select a ticker for its full screen. Closest limit shows the smallest scaled margin. Prices reflect the latest ledger update.</p>{% endif %}
 {% if passing %}
