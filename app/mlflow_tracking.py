@@ -396,16 +396,38 @@ def _log(kind, run_name, payload, *, dedupe=None, force=False,
             log.info("mlflow: %s %s=%s already logged, skipping",
                      kind, dedupe[0], dedupe[1])
             return None
-        mlflow.set_tracking_uri(tracking_uri())
-        with mlflow.start_run(experiment_id=_experiment_id(mlflow, kind),
-                              run_name=run_name, tags=tags) as run:
-            mlflow.log_params(params)
-            if metrics:
-                mlflow.log_metrics(metrics)
-            for step, value in series or []:
-                mlflow.log_metric("basket_curve_return", value, step=step)
-            mlflow.log_dict(artifact, f"{kind}.json")
-            return run.info.run_id
+        # Client API only, never the fluent API: mlflow 3.x ignores
+        # create_experiment's artifact_location once set_tracking_uri
+        # has been called, silently falling back to ./mlruns — which
+        # would scatter artifacts outside the gitignored store.
+        import tempfile
+        import time
+
+        from mlflow.entities import Metric, Param
+
+        client = mlflow.tracking.MlflowClient(tracking_uri())
+        run = client.create_run(
+            _experiment_id(mlflow, kind), run_name=run_name, tags=tags)
+        run_id = run.info.run_id
+        try:
+            now_ms = int(time.time() * 1000)
+            client.log_batch(
+                run_id,
+                params=[Param(k, v) for k, v in params.items()],
+                metrics=[Metric(k, v, now_ms, 0)
+                         for k, v in metrics.items()] + [
+                    Metric("basket_curve_return", value, now_ms, step)
+                    for step, value in series or []])
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / f"{kind}.json"
+                path.write_text(json.dumps(artifact, indent=2,
+                                           default=str))
+                client.log_artifact(run_id, str(path))
+        except Exception:
+            client.set_terminated(run_id, status="FAILED")
+            raise
+        client.set_terminated(run_id, status="FINISHED")
+        return run_id
     except Exception:  # noqa: BLE001 — tracking must never break a screen
         if strict:
             raise

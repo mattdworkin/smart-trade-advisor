@@ -6,8 +6,12 @@
 <div><b>{{ "%.2f%%"|format(100*passing|length/latest_run.universe_count) if latest_run and latest_run.universe_count else '—' }}</b>Pass rate</div></div></div>
 {% if trend %}<div class="trend"><small>Passes per screen · {{ trend|length }} runs</small><div class="bars">
 {% set peak = trend|map(attribute='passed_count')|select('number')|max|default(1) or 1 %}
-{% for day,n in trend %}<i title="{{ day }} · {{ n }}" style="height:{{ (n or 0)*100/peak }}%"><span>{{ n if n is not none else '—' }}</span></i>{% endfor %}</div>
-<div class="axis">{{ trend[0][0]|datefmt }}<span>{{ trend[-1][0]|datefmt }}</span></div></div>{% endif %}</div>
+{% for day,n in trend %}<i title="{{ day }} · {{ n if n is not none else 'unavailable' }}" style="height:{{ (n or 0)*100/peak }}%"><span>{{ n if n is not none else '—' }}</span></i>{% endfor %}</div>
+<div class="axis">{{ trend[0][0]|datefmt }}<span>{{ trend[-1][0]|datefmt }}</span></div>
+{% if trend|length > 1 %}<label class="run-picker">Screen
+<input type="range" min="0" max="{{ trend|length - 1 }}" value="{{ trend|length - 1 }}" aria-label="Screen run">
+<output></output></label>{% endif %}
+</div>{% endif %}</div>
 {% include "ask.html" %}
 <h2>Qualifying stocks</h2>
 {% if passing %}<p>Select a ticker for its full screen. Closest limit shows the smallest scaled margin. Prices reflect the latest ledger update.</p>{% endif %}
@@ -76,14 +80,15 @@ fractional shares, no commissions. Not real money, not a recommendation.</p>
 
 {% if portfolio.spark %}
 <div class="spark">
-  <svg width="{{ portfolio.spark.width }}" height="{{ portfolio.spark.height }}"
+  <svg role="img" aria-label="Pass list simulation value over screen days" width="{{ portfolio.spark.width }}" height="{{ portfolio.spark.height }}"
        viewBox="0 0 {{ portfolio.spark.width }} {{ portfolio.spark.height }}">
+    <title>Pass list simulation value · low {{ portfolio.spark.min }} · high {{ portfolio.spark.max }} · dot marks latest</title>
     <polyline points="{{ portfolio.spark.points }}" fill="none"
               stroke="#0b5cad" stroke-width="1.5"/>
     <circle cx="{{ portfolio.spark.last_x }}" cy="{{ portfolio.spark.last_y }}"
             r="2.5" fill="#0b5cad"/>
   </svg>
-  <div class="spark-meta">Total value by screen day:
+  <div class="spark-meta">Dot = latest · Total value by screen day:
     {{ portfolio.spark.min }} - {{ portfolio.spark.max }}</div>
 </div>
 {% endif %}

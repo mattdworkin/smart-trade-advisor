@@ -8,7 +8,7 @@
 <div class="cards"><div><small>Pass basket</small><b>{{ basket|pct }}</b>Rebalanced each screen</div>
 <div><small>First-day benchmark</small><b>{{ benchmark|pct }}</b>{{ base_size }} original passes held</div>
 <div><small>Difference</small><b>{{ "%+.2f pp"|format((basket-benchmark)*100) if basket is not none and benchmark is not none else '—' }}</b>Basket less benchmark</div>
-{% if spark and basket is not none %}<div><small>Pass basket · indexed to 1</small><svg viewBox="0 0 {{ spark.width }} {{ spark.height }}" role="img" aria-label="Basket value over screen days"><polyline points="{{ spark.points }}" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>{% endif %}</div>
+{% if spark and basket is not none %}<div><small>Pass basket · indexed to 1</small><svg viewBox="0 0 {{ spark.width }} {{ spark.height }}" role="img" aria-label="Basket value over screen days"><title>Pass basket · indexed to 1 · {{ curve|length }} screen days</title><polyline points="{{ spark.points }}" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>{% endif %}</div>
 <details><summary>Calculation and coverage</summary>Each interval averages price returns of the previous screen’s passes with both prices, then compounds. {{ skipped }} missing pairs omitted. Empty intervals stay flat. Research benchmark holds equal initial allocations at last observed prices. No external index series available. Simulated comparisons exclude fees and use recorded prices only.</details>
 <h2>Which rules bind?</h2>
 {% if summaries %}

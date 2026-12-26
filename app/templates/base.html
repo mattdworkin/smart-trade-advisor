@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ product_name }}{% endblock %}</title>
-<link rel="stylesheet" href="/static/style.css?v=20261226">
+<link rel="stylesheet" href="/static/style.css?v=20261226.2">
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap bar">
 <a class="brand" href="/"><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M0 27 10 6h6L6 27zm10 0L20 6h12l-3 6h-6l-7 15zm10 0 5-11h6l-5 11z"/></svg>{{ product_name }}</a>
-<nav>{% for path,name in [('/','Pass list'),('/ledger','Ledger'),('/lessons','Lessons'),('/names-to-review','Names to Review'),('/research','Research')] %}
+<nav aria-label="Primary">{% for path,name in [('/','Pass list'),('/ledger','Ledger'),('/lessons','Lessons'),('/names-to-review','Names to Review'),('/research','Research')] %}
 <a href="{{ path }}" {% if request.url.path == path or (path=='/ledger' and request.url.path.startswith('/stock/')) %}aria-current="page"{% endif %}>{{ name }}</a>
 {% endfor %}</nav><span class="version">Frozen · {{ criteria_version }}</span></div></header>
 <main class="wrap" id="main">
@@ -33,6 +33,6 @@
   signal as weaker for them. Names flagged via the Yahoo proxy revenue
   method (e.g. TRS) are marked as such.</p>
 </footer>
-<script src="/static/sort.js?v=20261226"></script>
+<script src="/static/sort.js?v=20261226.2"></script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+# OPTIONAL, LOCAL-ONLY: MLflow experiment tracking (docs/mlflow.md).
+# Deliberately NOT in requirements.txt — mlflow pulls ~40 transitive
+# packages (Flask, scikit-learn, pyarrow, ...) and must never bloat or
+# break the Render free-tier deploy. app/mlflow_tracking.py is a
+# graceful no-op when mlflow is not installed.
+# Install locally:  .venv/bin/pip install -r requirements-mlflow.txt
+mlflow>=3.0,<4

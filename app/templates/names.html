@@ -115,14 +115,15 @@ money, not a recommendation.</p>
 
 {% if portfolio.spark %}
 <div class="spark">
-  <svg width="{{ portfolio.spark.width }}" height="{{ portfolio.spark.height }}"
+  <svg role="img" aria-label="Names to Review simulation value over screen days" width="{{ portfolio.spark.width }}" height="{{ portfolio.spark.height }}"
        viewBox="0 0 {{ portfolio.spark.width }} {{ portfolio.spark.height }}">
+    <title>Names to Review simulation value · low {{ portfolio.spark.min }} · high {{ portfolio.spark.max }} · dot marks latest</title>
     <polyline points="{{ portfolio.spark.points }}" fill="none"
               stroke="#0b5cad" stroke-width="1.5"/>
     <circle cx="{{ portfolio.spark.last_x }}" cy="{{ portfolio.spark.last_y }}"
             r="2.5" fill="#0b5cad"/>
   </svg>
-  <div class="spark-meta">Total value by screen day:
+  <div class="spark-meta">Dot = latest · Total value by screen day:
     {{ portfolio.spark.min }} - {{ portfolio.spark.max }}</div>
 </div>
 {% endif %}

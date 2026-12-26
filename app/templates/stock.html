@@ -26,11 +26,12 @@
 
 {% if spark %}
 <div class="spark">
-  <svg width="{{ spark.width }}" height="{{ spark.height }}" viewBox="0 0 {{ spark.width }} {{ spark.height }}">
+  <svg role="img" aria-label="Screen price over screen days" width="{{ spark.width }}" height="{{ spark.height }}" viewBox="0 0 {{ spark.width }} {{ spark.height }}">
+    <title>Screen price · low {{ spark.min }} · high {{ spark.max }} · dot marks latest</title>
     <polyline points="{{ spark.points }}" fill="none" stroke="#2f6db3" stroke-width="1.5"/>
     <circle cx="{{ spark.last_x }}" cy="{{ spark.last_y }}" r="2.5" fill="#2f6db3"/>
   </svg>
-  <div class="spark-meta">Price at each screen run · low {{ spark.min }} · high {{ spark.max }}</div>
+  <div class="spark-meta">Dot = latest · Price at each screen run · low {{ spark.min }} · high {{ spark.max }}</div>
 </div>
 {% endif %}
 

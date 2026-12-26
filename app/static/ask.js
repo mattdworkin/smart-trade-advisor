@@ -5,10 +5,28 @@ const output = form.querySelector("output")
 const status = form.querySelector("[role=status]")
 const input = form.elements.question
 
+function invalidQuestion(message) {
+  input.setAttribute("aria-invalid", "true")
+  status.textContent = message
+  input.focus()
+}
+
+input.addEventListener("invalid", () => invalidQuestion("Enter a question or choose a suggestion."))
+input.addEventListener("input", () => {
+  if (input.hasAttribute("aria-invalid")) {
+    input.removeAttribute("aria-invalid")
+    status.textContent = "Metrics only"
+  }
+})
+
 form.addEventListener("submit", async event => {
   event.preventDefault()
   if (form.ariaBusy === "true") return
   if (event.submitter?.value) input.value = event.submitter.value
+  if (!input.value.trim()) return invalidQuestion("Enter a question or choose a suggestion.")
+  input.removeAttribute("aria-invalid")
+  input.readOnly = true
+  form.querySelectorAll("button").forEach(button => button.setAttribute("aria-disabled", "true"))
   form.ariaBusy = "true"
   status.textContent = "Reading screen…"
   const target = document.createElement("div")
@@ -17,7 +35,7 @@ form.addEventListener("submit", async event => {
     const res = await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({question:input.value})})
     if (res.status === 422) {
-      status.textContent = (await res.json()).detail
+      invalidQuestion((await res.json()).detail)
       return
     }
     if (!res.ok) throw Error()
@@ -47,6 +65,8 @@ form.addEventListener("submit", async event => {
     output.replaceChildren()
     status.textContent = "Could not load the screen. Try again."
   } finally {
+    input.readOnly = false
+    form.querySelectorAll("button").forEach(button => button.removeAttribute("aria-disabled"))
     form.ariaBusy = "false"
   }
 })

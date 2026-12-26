@@ -155,6 +155,12 @@ class RealStoreRoundTrip(unittest.TestCase):
                 artifacts = [a.path for a in
                              client.list_artifacts(run_id)]
                 self.assertIn("screen_run.json", artifacts)
+                # Artifacts must stay inside the configured store, not
+                # mlflow's ./mlruns fallback (fluent-API quirk, 3.x).
+                exp = client.get_experiment_by_name(
+                    mt.EXPERIMENTS["screen_run"])
+                self.assertIn(tmp, exp.artifact_location)
+                self.assertIn(tmp, client.get_run(run_id).info.artifact_uri)
                 counts = mt.status()["run_counts"]
                 self.assertEqual(counts["screen_run"], 2)
                 self.assertEqual(counts["pass_cohort"], 1)

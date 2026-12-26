@@ -48,6 +48,11 @@ document.querySelectorAll('table.data').forEach((table, index) => {
   const wrap = document.createElement('div');
   wrap.className = 'scroll';
   wrap.tabIndex = 0;
+  const heading = table.closest('section')?.querySelector('h2') ||
+    Array.from(document.querySelectorAll('h2,h1')).filter(h => h.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+  const name = heading?.textContent.trim() || 'Table ' + (index + 1);
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', name);
   table.before(wrap);
   wrap.append(table);
   const body = table.tBodies[0];
@@ -57,6 +62,13 @@ document.querySelectorAll('table.data').forEach((table, index) => {
   tools.innerHTML = '<input type="search" placeholder="Filter rows…" aria-label="Filter table"><output></output><button>Export CSV</button>';
   wrap.before(tools);
   const [search, count, save] = tools.children;
+  const label = document.createElement('label');
+  label.textContent = 'Filter rows';
+  search.removeAttribute('aria-label');
+  search.id = 'filter-' + index;
+  label.htmlFor = search.id;
+  tools.prepend(label);
+  save.setAttribute('aria-label', 'Export CSV · ' + name);
   const rows = Array.from(body.rows);
   let compare;
   let comparing = false;
@@ -85,7 +97,10 @@ document.querySelectorAll('table.data').forEach((table, index) => {
       box.type = 'checkbox';
       box.setAttribute('aria-label','Compare ' + row.cells[0].textContent.trim());
       box.onchange = update;
-      row.cells[0].prepend(box);
+      const target = document.createElement('label');
+      target.className = 'compare-target';
+      target.append(box);
+      row.cells[0].prepend(target);
     }
     compare.onclick = () => {
       comparing = !comparing;
@@ -121,3 +136,17 @@ document.addEventListener('click', event => {
       !event.shiftKey && !event.altKey && event.button === 0) loading(true);
 });
 window.addEventListener('pageshow', () => loading(false));
+
+// One keyboard and touch control for the entire series.
+const picker = document.querySelector('.run-picker input');
+if (picker) {
+  const bars = document.querySelectorAll('.bars i');
+  function showRun() {
+    const bar = bars[picker.value];
+    bars.forEach(item => item.classList.toggle('selected', item === bar));
+    picker.setAttribute('aria-valuetext', bar.title);
+    picker.nextElementSibling.value = bar.title;
+  }
+  picker.addEventListener('input', showRun);
+  showRun();
+}
