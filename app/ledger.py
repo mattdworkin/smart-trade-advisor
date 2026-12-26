@@ -22,22 +22,13 @@ Core rules implemented here:
 """
 
 import json
-import math
 import re
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 
 from . import db
-from .criteria import (
-    CRITERIA_VERSION,
-    MAX_ABS_MONTHLY,
-    PS_MAX,
-    RET_3M_MAX,
-    RET_3M_MIN,
-    RET_6M_MAX,
-    RET_6M_MIN,
-)
+from .criteria import CRITERIA_VERSION
 
 # ---------------------------------------------------------------- reasons --
 
@@ -59,27 +50,10 @@ def is_data_reason(reason: str) -> bool:
     )
 
 
-def normalize_reasons(reasons):
-    """Coerce a stored/produced fail_reasons value to a list of strings.
-
-    Well-formed input (a list of strings) passes through unchanged. A
-    bare string is one reason, not an iterable of characters -- iterating
-    it turned "P/S unavailable" into single-character "real" failures and
-    a data gap into a dropout. Anything else malformed (a number, a dict,
-    non-string items in a legacy/hand-edited row) is dropped, so it reads
-    as no recorded reason -- a data gap, never a thesis change.
-    """
-    if isinstance(reasons, str):
-        reasons = [reasons] if reasons else []
-    if not isinstance(reasons, (list, tuple)):
-        return []
-    return [r for r in reasons if isinstance(r, str)]
-
-
 def classify(reasons):
     """Split raw fail reasons into (real_failures, data_failures)."""
     real, data = [], []
-    for r in normalize_reasons(reasons):
+    for r in reasons or []:
         (data if is_data_reason(r) else real).append(r)
     return real, data
 
@@ -108,11 +82,7 @@ _PCT = re.compile(r"([+-]?\d+(?:\.\d+)?)%")
 
 
 def display_reason(raw: str) -> str:
-    """Render a raw screener fail reason as a plain value-vs-threshold line.
-
-    Thresholds come from app/criteria.py (the single source of truth), so
-    the copy here can never drift from the screen's actual cutoffs.
-    """
+    """Render a raw screener fail reason as a plain value-vs-threshold line."""
     if raw is None:
         return ""
     m = _PCT.search(raw)
@@ -120,22 +90,22 @@ def display_reason(raw: str) -> str:
     if "6M return" in raw and pct:
         val = float(pct.rstrip("%"))
         if val > 0:
-            return f"6M return {pct}: ran past the {RET_6M_MAX:+.0%} cap"
-        return f"6M return {pct}: fell through the {RET_6M_MIN:+.0%} floor"
+            return f"6M return {pct}: ran past the +30% cap"
+        return f"6M return {pct}: fell through the -10% floor"
     if "3M return" in raw and pct:
         val = float(pct.rstrip("%"))
         if val > 0:
-            return f"3M return {pct}: ran past the {RET_3M_MAX:+.0%} cap"
-        return f"3M return {pct}: fell through the {RET_3M_MIN:+.0%} floor"
+            return f"3M return {pct}: ran past the +20% cap"
+        return f"3M return {pct}: fell through the -5% floor"
     if raw.startswith("P/S"):
         m2 = re.search(r"P/S\s+(\d+(?:\.\d+)?)x", raw)
         if m2:
-            return f"P/S rose to {m2.group(1)}x (cap {PS_MAX:.1f}x)"
+            return f"P/S rose to {m2.group(1)}x (cap 2.0x)"
         return raw
     if raw.startswith("revenue growth") and pct:
         return f"Revenue growth turned negative ({pct})"
     if "monthly" in raw and pct:
-        return f"Monthly move {pct}: over the {MAX_ABS_MONTHLY:.0%} cap"
+        return f"Monthly move {pct}: over the 15% cap"
     # net debt and anything else: the raw string already names values.
     return raw
 
@@ -146,35 +116,27 @@ def _now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def finite_float(v):
-    """Coerce numpy/None numerics to plain finite float-or-None.
-
-    NaN and +/-inf become None (a data gap), never a stored metric:
-    SQLite silently nulls NaN but Postgres stores it, templates would
-    render "$nan"/"$inf", and an inf price reaches the paper-portfolio
-    replay as a zero-share buy that crashes on avg_cost. This only
-    sanitizes storage/display values; pass/fail is decided upstream
-    by the frozen screen and is not touched here.
-    """
+def _f(v):
+    """Coerce numpy/None numerics to plain float-or-None."""
     if v is None:
         return None
     try:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    return f if math.isfinite(f) else None
+    return None if f != f else f  # NaN -> None
 
 
 def _metrics(res):
     return {
-        "price": finite_float(res.get("price")),
-        "ps_ttm": finite_float(res.get("ps_ttm")),
-        "net_cash": finite_float(res.get("net_cash")),
-        "rev_growth": finite_float(res.get("rev_growth")),
-        "ret_6m": finite_float(res.get("ret_6m")),
-        "ret_3m": finite_float(res.get("ret_3m")),
-        "max_abs_monthly": finite_float(res.get("max_abs_monthly")),
-        "mcap": finite_float(res.get("mcap")),
+        "price": _f(res.get("price")),
+        "ps_ttm": _f(res.get("ps_ttm")),
+        "net_cash": _f(res.get("net_cash")),
+        "rev_growth": _f(res.get("rev_growth")),
+        "ret_6m": _f(res.get("ret_6m")),
+        "ret_3m": _f(res.get("ret_3m")),
+        "max_abs_monthly": _f(res.get("max_abs_monthly")),
+        "mcap": _f(res.get("mcap")),
     }
 
 
@@ -217,7 +179,7 @@ def apply_evaluation(conn, run_id, run_date, res):
 
     entry = get_entry(conn, ticker)
     mets = _metrics(res)
-    reasons = normalize_reasons(res.get("fail_reasons"))
+    reasons = list(res.get("fail_reasons") or [])
     passed = bool(res.get("pass"))
     real_reasons, _data_reasons = classify(reasons)
 

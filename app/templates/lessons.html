@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Lessons · {{ product_name }}{% endblock %}
+{% block content %}
+<a class="refresh" href="/lessons">Refresh ↻</a>
+<small>Outcome research / {{ criteria_version }}</small><h1>Lessons</h1>
+{% if start %}
+<p>Recomputed from {{ curve|length }} screen days since {{ start|datefmt }}. Criteria stay frozen.</p>
+<div class="cards"><div><small>Pass basket</small><b>{{ basket|pct }}</b>Rebalanced each screen</div>
+<div><small>First-day benchmark</small><b>{{ benchmark|pct }}</b>{{ base_size }} original passes held</div>
+<div><small>Difference</small><b>{{ "%+.2f pp"|format((basket-benchmark)*100) if basket is not none and benchmark is not none else '—' }}</b>Basket less benchmark</div>
+{% if spark and basket is not none %}<div><small>Pass basket · indexed to 1</small><svg viewBox="0 0 {{ spark.width }} {{ spark.height }}" role="img" aria-label="Basket value over screen days"><polyline points="{{ spark.points }}" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>{% endif %}</div>
+<details><summary>Calculation and coverage</summary>Each interval averages price returns of the previous screen’s passes with both prices, then compounds. {{ skipped }} missing pairs omitted. Empty intervals stay flat. Research benchmark holds equal initial allocations at last observed prices. No external index series available. Simulated comparisons exclude fees and use recorded prices only.</details>
+<h2>Which rules bind?</h2>
+{% if summaries %}
+<p>Full universe · {{ summaries }} daily summaries. Counts include overlapping failures. Missing data and early elimination can hide additional failures. Discovery filters have no per-rule counts.</p>
+{% set peak=counts.values()|max or 1 %}
+<div class="binding">{% for name,n in counts|dictsort(by='value',reverse=true) %}
+<div>{{ name }}<meter aria-label="{{ name }} failures" min="0" max="{{ peak }}" value="{{ n }}"></meter><strong>{{ "{:,}".format(n) if n else 'Never observed' }}</strong></div>
+{% endfor %}</div>
+{% else %}Awaiting failure summaries.{% endif %}
+<h2>One-rule misses</h2>
+<p>First fully measured miss per ticker and rule, through the last available later price. {{ coverage }} days with observations, {{ complete }} with prices for the entire universe. Historical files retain selected rows. Sample selection and uneven holding periods limit comparisons.</p>
+{% if averages %}<div class="cards">{% for label,(n,avg) in averages.items() %}<div><small>{{ label }} misses</small><b>{{ avg|pct }}</b>Mean return · {{ n }} measured</div>{% endfor %}</div>{% endif %}
+{% if samples %}
+<table class="data sortable"><thead><tr>{% for name in ['Ticker','Only failure','First miss','Last price date','Return'] %}<th data-sort="{{ 'num' if loop.last else 'str' }}">{{ name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in samples %}<tr><td class="ticker">{{ r.ticker }}</td><td>{{ r.rule }}</td><td>{{ r.start }}</td><td>{{ r.end }}</td><td data-v="{{ r.change }}">{{ r.change|pct if r.change is not none else 'Awaiting price' }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="empty">Awaiting complete single-failure observations from a feed or refresh.</p>{% endif %}
+{% else %}<p class="empty">Awaiting screen history.</p>{% endif %}
+{% endblock %}

@@ -8,7 +8,7 @@ empty state instead of crashing. All external work lives in the refresh
 job (app/refresh.py), which this process never imports.
 """
 
-import html
+import json
 import hmac
 import os
 from datetime import date, datetime
@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
-from . import config, criteria, db, lake, operations, pad, portfolio, research, watchlist
+from . import config, criteria, db, lake, ledger, lessons, operations, pad, portfolio, research, watchlist
 
 BASE = Path(__file__).resolve().parent
 
@@ -104,7 +104,7 @@ def _latest_run(s):
         select(db.screen_runs)
         .where(db.screen_runs.c.status.in_(("success", "partial")))
         .order_by(db.screen_runs.c.run_date.desc(),
-                  db.screen_runs.c.started_at.desc())
+                  db.screen_runs.c.started_at.desc(), db.screen_runs.c.run_id.desc())
         .limit(1)
     ).mappings().first()
     return dict(row) if row else None
@@ -201,6 +201,51 @@ def _sparkline(evals, width=280, height=72, pad=6):
 
 # ---------------------------------------------------------------- routes --
 
+def _caps(s, latest):
+    if not latest:
+        return {}
+    table = db.daily_evaluations
+    return dict(s.execute(select(table.c.ticker, table.c.mcap).where(
+        table.c.run_id == latest["run_id"])).all())
+
+
+def distance(m, edge=False):
+    value = m["edge" if edge else "gap"]
+    unit = m["unit"]
+    if unit == "$":
+        return fmt_money(value)
+    if unit == "sh":
+        return f"{value:,.0f} sh"
+    if unit == "pp":
+        return f"{value*100:.2f}" + ("%" if edge else " pp")
+    return f"{value:.3f}×"
+
+
+templates.env.filters["distance"] = distance
+
+
+@app.get("/lessons", response_class=HTMLResponse)
+@app.get("/research", response_class=HTMLResponse)
+def insights(request: Request):
+    data = {}
+    latest = None
+    try:
+        with db.session() as s:
+            latest = _latest_run(s)
+            if request.url.path == "/research":
+                data["jobs"] = operations.list_operations()
+            else:
+                entries = _entries(s)
+                runs, rows = lessons.history(s, entries, include_summaries=True)
+                data = lessons.report(runs, rows)
+                data["spark"] = _sparkline(data["curve"])
+    except Exception:
+        request.state.failed = True
+    ctx = _base_context(request, latest, 0)
+    ctx.update(data)
+    return templates.TemplateResponse(request, request.url.path[1:] + ".html", ctx)
+
+
 @app.get("/health")
 def health():
     # 200 whenever the process is up; data freshness lives in the UI (§9).
@@ -214,27 +259,14 @@ def index(request: Request):
             latest = _latest_run(s)
             passing = _entries(s, status="passing")
             n_ever = len(_entries(s))
-            # Current market cap lives on the latest daily evaluation.
-            run_dates = {
-                r.run_id: r.run_date
-                for r in s.execute(
-                    select(db.screen_runs.c.run_id, db.screen_runs.c.run_date)
-                ).all()
-            }
-            latest_eval = {}
-            for r in s.execute(
-                select(db.daily_evaluations)
-            ).mappings().all():
-                d = dict(r)
-                d["run_date"] = run_dates.get(d["run_id"])
-                cur = latest_eval.get(d["ticker"])
-                if cur is None or (d["run_date"] or "") >= (cur["run_date"] or ""):
-                    latest_eval[d["ticker"]] = d
-            for e in passing:
-                le = latest_eval.get(e["ticker"])
-                e["cur_mcap"] = le["mcap"] if le else None
+            trend = list(reversed(s.execute(select(
+                db.screen_runs.c.run_date, db.screen_runs.c.passed_count
+            ).where(db.screen_runs.c.status.in_(("partial", "success")))
+                .order_by(db.screen_runs.c.run_date.desc()).limit(30)).all()))
+            lessons.explain(passing, latest, _caps(s, latest))
     except Exception:  # store missing/unreachable -> empty state, not 500
-        latest, passing, n_ever = None, [], 0
+        latest, passing, n_ever, trend = None, [], 0, []
+        request.state.failed = True
     for e in passing:
         e["days_flagged"] = (
             days_between(e["first_flagged_date"], latest["run_date"])
@@ -253,7 +285,7 @@ def index(request: Request):
             [{"price": s["total_value"]} for s in pf["snapshots"]]
         )
     ctx = _base_context(request, latest, n_ever)
-    ctx.update(passing=passing, portfolio=pf)
+    ctx.update(passing=passing, portfolio=pf, trend=trend)
     return templates.TemplateResponse(request, "index.html", ctx)
 
 
@@ -263,7 +295,9 @@ def ledger_page(request: Request):
         with db.session() as s:
             latest = _latest_run(s)
             entries = _entries(s)
+            lessons.history(s, entries)
     except Exception:
+        request.state.failed = True
         latest, entries = None, []
     entries.sort(key=lambda e: (e["first_flagged_date"], e["ticker"]))
     ctx = _base_context(request, latest, len(entries))
@@ -279,6 +313,7 @@ def names_to_review_page(request: Request):
             n_ever = len(_entries(s))
             names = watchlist.load_watchlist(s.connection())
     except Exception:  # store missing/unreachable -> empty state, not 500
+        request.state.failed = True
         latest, n_ever, names = None, 0, None
     counts = {"passing": 0, "near": 0, "failing": 0, "outside": 0}
     for d in names or []:
@@ -316,13 +351,13 @@ def stock_page(request: Request, ticker: str):
                 )
             ).mappings().first()
             if row is None:
-                return HTMLResponse(
-                    f"<h1>{html.escape(ticker)} is not in the ledger</h1>"
-                    "<p>Only stocks that have passed the screen are "
-                    "tracked.</p>",
-                    status_code=404,
-                )
-            entry = dict(row)
+                return templates.TemplateResponse(
+                    request, "error.html", dict(_base_context(request, latest, 0),
+                    message=f"{ticker} has no recorded pass."), status_code=404)
+            entries = _entries(s)
+            lessons.explain(entries, latest, _caps(s, latest))
+            entry = next(e for e in entries if e["ticker"] == ticker)
+            lessons.history(s, [entry], ticker=ticker)
             for k in ("exit_reason", "status_note"):
                 if k in entry:
                     entry[k] = _clean(entry[k])
@@ -340,6 +375,7 @@ def stock_page(request: Request, ticker: str):
             ).mappings().all():
                 d = dict(r)
                 d["run_date"] = run_dates.get(d["run_id"])
+                d["gap"] = not d["pass"] and not ledger.classify(json.loads(d["fail_reasons"] or "[]"))[0]
                 evals.append(d)
             evals.sort(key=lambda d: d["run_date"] or "")
             events = []
@@ -353,12 +389,16 @@ def stock_page(request: Request, ticker: str):
                 ev["reason"] = _clean(ev.get("reason"))
                 events.append(ev)
     except Exception:
-        return HTMLResponse("<h1>Ledger unavailable</h1>", status_code=503)
+        request.state.failed = True
+        return templates.TemplateResponse(
+            request, "error.html", dict(_base_context(request, None, 0),
+            message="Ledger unavailable"), status_code=503)
     ctx = _base_context(request, latest, 0)
     checks = _criterion_checks(entry)
-    if evals:  # current market cap from the latest evaluation
-        checks[-1] = ("Market cap", fmt_money(entry["flag_mcap"]),
-                      fmt_money(evals[-1]["mcap"]), None)
+    checks[-1] = ("Market cap", fmt_money(entry["flag_mcap"]), fmt_money(entry["cur_mcap"]), None)
+    volume = entry["cur_volume"]
+    checks.append(("Avg volume", "-", f"{volume:,.0f}" if volume else "-", None))
+    checks = list(zip(checks, [None] + [r[0] for r in lessons.RULES]))
     ctx.update(
         entry=entry,
         checks=checks,

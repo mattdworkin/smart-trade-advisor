@@ -4,7 +4,7 @@
 <h1>History Ledger</h1>
 <p class="counts">Every stock that has passed the screen at least once:
 {{ entries | length }} names. Price when flagged, price now, and the
-criterion that knocked it out if it dropped.</p>
+exit reason. Pass days count observed passes. Max DD measures peak-to-trough loss across stored screen prices since entry. Since exit uses the most recent exit and the last later screen price, including re-entries.</p>
 
 {% if entries %}
 <table class="data sortable">
@@ -17,6 +17,7 @@ criterion that knocked it out if it dropped.</p>
       <th data-sort="num" class="num">Now</th>
       <th data-sort="num" class="num">% Since Flag</th>
       <th data-sort="str">Status</th>
+      <th data-sort="num">Pass days</th><th data-sort="num">Max DD</th><th data-sort="num">Since exit</th><th data-sort="str">Last exit</th><th data-sort="str">Last screen price date</th>
       <th data-sort="str">Exit Reason</th>
     </tr>
   </thead>
@@ -26,9 +27,9 @@ criterion that knocked it out if it dropped.</p>
       <td class="ticker"><a href="/stock/{{ e.ticker }}">{{ e.ticker }}</a></td>
       <td>{{ e.company_name }}</td>
       <td data-v="{{ e.first_flagged_date }}">{{ e.first_flagged_date | datefmt }}</td>
-      <td class="num" data-v="{{ e.first_flagged_price or '' }}">{{ e.first_flagged_price | price }}</td>
-      <td class="num" data-v="{{ e.current_price or '' }}">{{ e.current_price | price }}</td>
-      <td class="num {{ 'pos' if (e.pct_since_flag or 0) >= 0 else 'neg' }}" data-v="{{ e.pct_since_flag or '' }}">{{ e.pct_since_flag | pct }}</td>
+      <td class="num" data-v="{{ e.first_flagged_price if e.first_flagged_price is not none else '' }}">{{ e.first_flagged_price | price }}</td>
+      <td class="num" data-v="{{ e.current_price if e.current_price is not none else '' }}">{{ e.current_price | price }}</td>
+      <td class="num {{ 'pos' if (e.pct_since_flag or 0) >= 0 else 'neg' }}" data-v="{{ e.pct_since_flag if e.pct_since_flag is not none else '' }}">{{ e.pct_since_flag | pct }}</td>
       <td>
         {% if e.status == 'passing' %}
           <span class="pill pill-pass">Still passing</span>
@@ -38,6 +39,8 @@ criterion that knocked it out if it dropped.</p>
           <span class="pill pill-stale">Unevaluated (data gap)</span>
         {% endif %}
       </td>
+      <td data-v="{{ e.passed }}">{{ e.passed }}</td><td data-v="{{ e.drawdown }}">{{ e.drawdown|pct }}</td>
+      <td data-v="{{ e.since_exit }}">{{ e.since_exit|pct }}</td><td>{{ e.exited or '—' }}</td><td>{{ e.priced or '—' }}</td>
       <td class="reason">
         {% if e.status == 'dropped_out' %}{{ e.exit_reason or '' }}
         {% elif e.status == 'unevaluated' %}{{ e.status_note or '' }}

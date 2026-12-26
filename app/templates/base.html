@@ -7,29 +7,18 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="/">{{ product_name }}</a>
-    <nav>
-      <a href="/">Today's Pass List</a>
-      <a href="/ledger">History Ledger</a>
-      <a href="/names-to-review">Names to Review</a>
-    </nav>
-  </div>
-  <div class="wrap tagline">{{ tagline }}</div>
-</header>
-
-<main class="wrap">
-  <div class="freshness">
-    {% if latest_run %}
-      Data as of <strong>{{ latest_run.run_date | datefmt }}</strong>
-      · {{ "{:,}".format(latest_run.universe_count or 0) }} screened
-      · {{ latest_run.passed_count or 0 }} passed
-    {% else %}
-      <span class="seed-note">No screen runs recorded yet.</span>
-    {% endif %}
-  </div>
-
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" d="M0 27 10 6h6L6 27zm10 0L20 6h12l-3 6h-6l-7 15zm10 0 5-11h6l-5 11z"/></svg>{{ product_name }}</a>
+<nav>{% for path,name in [('/','Pass list'),('/ledger','Ledger'),('/lessons','Lessons'),('/names-to-review','Names to Review'),('/research','Research')] %}
+<a href="{{ path }}" {% if request.url.path == path or (path=='/ledger' and request.url.path.startswith('/stock/')) %}aria-current="page"{% endif %}>{{ name }}</a>
+{% endfor %}</nav><span class="version">Frozen · {{ criteria_version }}</span></div></header>
+<main class="wrap" id="main">
+<div class="freshness">
+{% if request.state.failed %}<strong role="alert">Data unavailable. <a href="{{ request.url.path }}">Retry</a></strong>
+{% elif latest_run %}Screen as of <strong>{{ latest_run.run_date|datefmt }}</strong> · {{ latest_run.status }}{% if latest_run.finished_at %} · recorded {{ latest_run.finished_at|replace("T"," ") }}{% endif %} · {{ "{:,}".format(latest_run.universe_count) if latest_run.universe_count is not none else '—' }} screened
+{% else %}Awaiting first screen{% endif %}
+<span id="loading" role="status"></span></div>
   {% block content %}{% endblock %}
 </main>
 

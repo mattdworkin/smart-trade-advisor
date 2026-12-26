@@ -34,18 +34,31 @@
 </div>
 {% endif %}
 
-<h2>Flag time vs now</h2>
+<h2>Screen breakdown</h2>
+<div class="cards"><div><small>Passing screens</small><b>{{ entry.passed }} total</b>{{ entry.streak }} consecutive evaluated passes</div>
+<div><small>Max drawdown</small><b>{{ entry.drawdown|pct }}</b>Screen prices through {{ entry.priced|datefmt }}{% if entry.exited %} · {{ entry.since_exit|pct }} since exit {{ entry.exited|datefmt }}{% endif %}</div>
+{% if entry.status == 'passing' and entry.nearest %}
+{% set m=entry.margins[entry.nearest] %}
+<div><small>Closest limit</small><b>{{ entry.nearest }} · {{ m|distance }}</b>{{ m.side|capitalize }} at {{ m|distance(true) }}</div>
+{% if entry.best %}<div><small>Pass cohort · cushion</small><b>Strongest · {{ entry.best }}</b>Weakest · {{ entry.worst }}</div>{% endif %}
+{% endif %}</div>
+<p>Sector · {{ entry.sector or "Unavailable" }} · Ledger updated {{ entry.updated_at|datefmt }} · Last evaluated {{ entry.last_evaluated_date|datefmt }} · US listing and domicile checked at discovery.</p>
+<details><summary>How margins and ranks work</summary>Positive margins show room to the nearest boundary. pp means percentage points. P/S, cash and growth fail at equality. Rank 1 has the largest raw cushion among passes. Closest limit divides each margin by its band width or single limit, cash by market cap and growth by 100 percentage points. This comparison describes distance, not failure probability. Gaps pause streaks.</details>
 <table class="data">
   <thead>
-    <tr><th>Metric</th><th class="num">At first flag</th><th class="num">Now</th><th>Passing now?</th></tr>
+    <tr><th>Metric</th><th class="num">At first flag</th><th class="num">Now</th><th>Test</th><th>Boundary</th><th>Margin</th><th>Peer rank</th></tr>
   </thead>
   <tbody>
-    {% for label, flag_v, cur_v, ok in checks %}
+    {% for (label, flag_v, cur_v, ok), key in checks %}
     <tr>
       <td>{{ label }}</td>
       <td class="num">{{ flag_v }}</td>
       <td class="num">{{ cur_v }}</td>
-      <td>{% if ok is none %}-{% elif ok %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
+      {% set m=entry.margins.get(key) %}
+      {% if m and entry.status != 'unevaluated' %}
+      <td class="{{ 'ok' if m.ok else 'bad' }}">{{ 'Pass' if m.ok else 'Fail' }}</td>
+      <td>{{ m|distance(true) }} {{ m.side }}</td><td>{{ m|distance }}</td><td>{{ (m.rank|string ~ ' / ' ~ m.size) if m.rank else '—' }}</td>
+      {% else %}<td>—</td><td>—</td><td>—</td><td>—</td>{% endif %}
     </tr>
     {% endfor %}
   </tbody>
@@ -90,12 +103,12 @@
     {% for ev in evals %}
     <tr>
       <td data-v="{{ ev.run_date }}">{{ ev.run_date | datefmt }}</td>
-      <td class="num" data-v="{{ ev.price or '' }}">{{ ev.price | price }}</td>
-      <td class="num" data-v="{{ ev.ps_ttm or '' }}">{{ ev.ps_ttm | x }}</td>
-      <td class="num" data-v="{{ ev.rev_growth or '' }}">{{ ev.rev_growth | pct }}</td>
-      <td class="num" data-v="{{ ev.ret_6m or '' }}">{{ ev.ret_6m | pct }}</td>
-      <td class="num" data-v="{{ ev.ret_3m or '' }}">{{ ev.ret_3m | pct }}</td>
-      <td>{% if ev['pass'] %}<span class="ok">Pass</span>{% else %}<span class="bad">Fail</span>{% endif %}</td>
+      <td class="num" data-v="{{ ev.price if ev.price is not none else '' }}">{{ ev.price | price }}</td>
+      <td class="num" data-v="{{ ev.ps_ttm if ev.ps_ttm is not none else '' }}">{{ ev.ps_ttm | x }}</td>
+      <td class="num" data-v="{{ ev.rev_growth if ev.rev_growth is not none else '' }}">{{ ev.rev_growth | pct }}</td>
+      <td class="num" data-v="{{ ev.ret_6m if ev.ret_6m is not none else '' }}">{{ ev.ret_6m | pct }}</td>
+      <td class="num" data-v="{{ ev.ret_3m if ev.ret_3m is not none else '' }}">{{ ev.ret_3m | pct }}</td>
+      <td>{% if ev.gap %}Data gap{% elif ev['pass'] %}<span class="ok">Pass</span>{% else %}<span class="bad">Fail</span>{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>

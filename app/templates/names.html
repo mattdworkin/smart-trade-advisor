@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ product_name }} - Names to Review{% endblock %}
 {% block content %}
-<h1>Names to Review</h1>
+<small>Independent experiment</small><h1>Names to Review</h1>
 <p class="counts">The legal-pad watchlist, tested under its own beaten-down
 rules with its own simulated portfolio, and still shown against
 {{ product_name }}'s frozen criteria. Separate from the pass list: a name
 only joins the pass list by passing the screen on its own.</p>
 
-<div class="rules-box">
+<details><summary>Experiment rules</summary>
   <p><strong>Beaten-down rules.</strong> A pad name qualifies on a screen
   day when all five hold:</p>
   <ul>
@@ -21,10 +21,10 @@ only joins the pass list by passing the screen on its own.</p>
   requirement</strong>. That contrast is deliberate. This is a separate
   simulation experiment: it never affects the pass list, the ledger, or the
   main paper portfolio.</p>
-</div>
+</details>
 
 {% if names %}
-<p class="counts">Beaten-down rules: <strong>{{ pad_counts.qualified }}
+<p class="counts">Evaluated {{ names[0].run_date|datefmt }} · Beaten-down rules: <strong>{{ pad_counts.qualified }}
 qualified</strong> · {{ pad_counts.failed }} not qualified ·
 {{ pad_counts.gap }} not judged (outside universe or data gap)<br>
 {{ product_name }} criteria: {{ counts.passing }} passing ·
@@ -54,9 +54,9 @@ qualified</strong> · {{ pad_counts.failed }} not qualified ·
     <tr>
       <td class="ticker">{{ d.ticker }}</td>
       <td>{{ d.company_name or "-" }}</td>
-      <td class="num" data-v="{{ d.price or '' }}">{{ d.price | price }}</td>
-      <td class="num" data-v="{{ d.mcap or '' }}">{{ d.mcap | money }}</td>
-      <td class="num" data-v="{{ d.ps_ttm or '' }}">{{ d.ps_ttm | x }}</td>
+      <td class="num" data-v="{{ d.price if d.price is not none else '' }}">{{ d.price | price }}</td>
+      <td class="num" data-v="{{ d.mcap if d.mcap is not none else '' }}">{{ d.mcap | money }}</td>
+      <td class="num" data-v="{{ d.ps_ttm if d.ps_ttm is not none else '' }}">{{ d.ps_ttm | x }}</td>
       <td class="num" data-v="{{ d.net_cash if d.net_cash is not none else '' }}">{{ d.net_cash | money }}</td>
       <td class="num {{ 'pos' if (d.rev_growth or 0) > 0 else 'neg' if d.rev_growth is not none else '' }}" data-v="{{ d.rev_growth if d.rev_growth is not none else '' }}">{{ d.rev_growth | pct }}</td>
       <td class="num {{ 'pos' if (d.ret_6m or 0) >= 0 else 'neg' }}" data-v="{{ d.ret_6m if d.ret_6m is not none else '' }}">{{ d.ret_6m | pct }}</td>
@@ -150,7 +150,7 @@ money, not a recommendation.</p>
       <td>{{ p.company_name or "" }}</td>
       <td class="num" data-v="{{ p.shares }}">{{ p.shares | shares }}</td>
       <td class="num" data-v="{{ p.avg_cost }}">{{ p.avg_cost | price }}</td>
-      <td class="num" data-v="{{ p.current_price or '' }}">{{ p.current_price | price }}</td>
+      <td class="num" data-v="{{ p.current_price if p.current_price is not none else '' }}">{{ p.current_price | price }}</td>
       <td class="num" data-v="{{ p.market_value }}">{{ p.market_value | money2 }}</td>
       <td class="num {{ 'pos' if p.unrealized_pnl >= 0 else 'neg' }}" data-v="{{ p.unrealized_pnl }}">{{ p.unrealized_pnl | money2 }}</td>
       <td class="num {{ 'pos' if (p.unrealized_pct or 0) >= 0 else 'neg' }}" data-v="{{ p.unrealized_pct if p.unrealized_pct is not none else '' }}">{{ p.unrealized_pct | pct }}</td>

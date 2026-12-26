@@ -115,6 +115,12 @@ def seed(results_dir: Path, force: bool = False):
                 r["ticker"]: _row_to_result(r)
                 for r in full.to_dict("records")
             }
+            if "observations" not in summary:
+                from .observations import capture
+                records = full.astype(object).where(full.notna(), None).to_dict("records")
+                summary["observations"] = capture(records)
+                conn.execute(db.screen_runs.update().where(
+                    db.screen_runs.c.run_id == run_id).values(summary_json=json.dumps(summary)))
             latest_by_ticker = by_ticker
             pass_df = pd.read_csv(results_dir / f"screen_{run_date}_pass.csv")
             todays_passers = set(pass_df["ticker"])

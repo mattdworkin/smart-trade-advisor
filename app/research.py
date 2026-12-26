@@ -103,12 +103,7 @@ def _evaluate(data, spec, claim=None, size=1):
         fill["evaluation_date"] = row["evaluation_date"] if row else None
     closed = [t["realized_pnl"] for t in fills if t["action"] == "sell"]
     first = next(iter(data.values()), {})
-    # Same usable-price rule as the simulation: a legacy inf first-day
-    # price passes a bare > 0 check and would make every benchmark
-    # ratio 0/NaN; a later inf would make the benchmark itself inf and
-    # break strict-JSON encoding of the result. Treat both as missing.
-    base = {t: e["price"] for t, e in first.items()
-            if e["pass"] and portfolio._usable_price(e["price"])}
+    base = {t: e["price"] for t, e in first.items() if e["pass"] and (e["price"] or 0) > 0}
     prices = base.copy()
     peak = previous = spec.starting_cash
     drawdown = benchmark_return = 0
@@ -117,7 +112,7 @@ def _evaluate(data, spec, claim=None, size=1):
         rows = data[point["snapshot_date"]]
         for ticker in base:
             price = rows.get(ticker, {}).get("price")
-            if portfolio._usable_price(price):
+            if price and price > 0:
                 prices[ticker] = price
         if base:
             benchmark_return = mean(prices[t] / base[t] for t in base) - 1

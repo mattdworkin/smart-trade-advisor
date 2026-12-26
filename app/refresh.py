@@ -13,7 +13,6 @@ imports this module.
 
 import argparse
 import json
-import math
 import logging
 import sys
 from datetime import date, datetime, timezone
@@ -63,6 +62,8 @@ def full_refresh(as_of=None):
             _record_run(conn, run_id, run_date, "failed", error=str(exc))
         return 1
 
+    from .observations import capture
+    summary["observations"] = capture(results)
     by_ticker = {r["ticker"]: r for r in results}
     with eng.begin() as conn:
         _record_run(conn, run_id, run_date, "success", summary=summary)
@@ -86,25 +87,6 @@ def full_refresh(as_of=None):
           f"{summary['universe']} screened; outcomes {outcomes}; "
           f"{changed} unevaluated")
     return 0
-
-
-def _price_update(price, flag_price):
-    """(price, pct_since_flag) for a usable quote, else None.
-
-    dropna() removes NaN closes but not inf, and a stored flag price can
-    be inf/NaN/negative: writing those through would poison
-    current_price/pct_since_flag with inf/NaN instead of leaving the
-    last good values in place. Non-positive prices are not quotes.
-    """
-    try:
-        price, flag_price = float(price), float(flag_price)
-    except (TypeError, ValueError):
-        return None
-    if not (math.isfinite(price) and math.isfinite(flag_price)):
-        return None
-    if price <= 0 or flag_price <= 0:
-        return None
-    return price, price / flag_price - 1
 
 
 def price_only_refresh():
@@ -135,18 +117,15 @@ def price_only_refresh():
                 series = closes[ticker].dropna()
             except Exception:  # noqa: BLE001
                 continue
-            if series.empty:
+            if series.empty or not flag_price:
                 continue
-            update = _price_update(series.iloc[-1], flag_price)
-            if update is None:
-                continue
-            price, pct_since_flag = update
+            price = float(series.iloc[-1])
             conn.execute(
                 db.ledger_entries.update()
                 .where(db.ledger_entries.c.ticker == ticker)
                 .values(
                     current_price=price,
-                    pct_since_flag=pct_since_flag,
+                    pct_since_flag=price / flag_price - 1,
                     updated_at=datetime.now(timezone.utc).isoformat(),
                 )
             )

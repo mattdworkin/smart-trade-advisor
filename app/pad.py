@@ -31,7 +31,6 @@ from collections import namedtuple
 from sqlalchemy import delete, inspect, select
 
 from . import config, db, portfolio
-from .ledger import finite_float
 
 # The experiment's own thresholds, deliberately not shared with the
 # frozen criteria in app/criteria.py: the two must be able to differ.
@@ -134,7 +133,7 @@ def record_and_rebuild(conn, run_date, by_ticker):
             company_name=row.get("name") if row else None,
             qualified=1 if q.qualified else 0,
             outcome=q.outcome,
-            price=finite_float(row.get("price")) if row else None,
+            price=row.get("price") if row else None,
             why_not=json.dumps(q.why_not),
         ))
     return portfolio.replay(conn, PAD_BOOK, _history_by_date(conn))

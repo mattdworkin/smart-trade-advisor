@@ -20,7 +20,6 @@ import json
 from sqlalchemy import delete, select
 
 from . import config, db, pad
-from .ledger import finite_float, normalize_reasons
 
 
 def rebuild_watchlist(conn, run_date, by_ticker):
@@ -46,21 +45,13 @@ def rebuild_watchlist(conn, run_date, by_ticker):
             values = dict(
                 ticker=ticker, run_date=run_date,
                 company_name=r.get("name"),
-                in_universe=1,
-                # Same finite-or-None sanitizing the ledger applies, so
-                # a NaN/inf metric reads as a data gap here too instead
-                # of being stored raw.
-                price=finite_float(r.get("price")),
-                mcap=finite_float(r.get("mcap")),
-                ps_ttm=finite_float(r.get("ps_ttm")),
-                net_cash=finite_float(r.get("net_cash")),
-                rev_growth=finite_float(r.get("rev_growth")),
-                ret_6m=finite_float(r.get("ret_6m")),
-                ret_3m=finite_float(r.get("ret_3m")),
-                max_abs_monthly=finite_float(r.get("max_abs_monthly")),
+                in_universe=1, price=r.get("price"), mcap=r.get("mcap"),
+                ps_ttm=r.get("ps_ttm"), net_cash=r.get("net_cash"),
+                rev_growth=r.get("rev_growth"), ret_6m=r.get("ret_6m"),
+                ret_3m=r.get("ret_3m"),
+                max_abs_monthly=r.get("max_abs_monthly"),
                 pass_=1 if r.get("pass") else 0,
-                fail_reasons=json.dumps(
-                    normalize_reasons(r.get("fail_reasons"))),
+                fail_reasons=json.dumps(r.get("fail_reasons") or []),
             )
         # "pass" is a Python keyword; the column name is still "pass".
         values["pass"] = values.pop("pass_")
@@ -93,11 +84,7 @@ def load_watchlist(conn):
     for r in rows:
         d = dict(r)
         try:
-            # A legacy row holding a bare string/number instead of a JSON
-            # list must not be read character-by-character (or crash
-            # len() in _status); normalize to a list of strings.
-            d["reasons"] = normalize_reasons(
-                json.loads(d.get("fail_reasons") or "[]"))
+            d["reasons"] = json.loads(d.get("fail_reasons") or "[]")
         except (ValueError, TypeError):
             d["reasons"] = []
         d["status"] = _status(d)

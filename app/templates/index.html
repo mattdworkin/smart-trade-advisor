@@ -1,18 +1,23 @@
 {% extends "base.html" %}
-{% block title %}{{ product_name }} - Today's Pass List{% endblock %}
+{% block title %}{{ product_name }} - Pass list{% endblock %}
 {% block content %}
-<h1>Today's Pass List</h1>
-<p class="counts">{{ passing | length }} passing
-  · {{ "{:,}".format(latest_run.universe_count or 0) if latest_run else 0 }} screened
-  · {{ n_ever }} ever flagged</p>
-
+<div class="hero"><div><small>US equities / Discovery</small><h1>Pass list</h1>
+<div class="stats"><div><b>{{ passing|length }}</b>Passing</div><div><b>{{ n_ever }}</b>Ever flagged</div>
+<div><b>{{ "%.2f%%"|format(100*passing|length/latest_run.universe_count) if latest_run and latest_run.universe_count else '—' }}</b>Pass rate</div></div></div>
+{% if trend %}<div class="trend"><small>Passes per screen · {{ trend|length }} runs</small><div class="bars">
+{% set peak = trend|map(attribute='passed_count')|select('number')|max|default(1) or 1 %}
+{% for day,n in trend %}<i title="{{ day }} · {{ n }}" style="height:{{ (n or 0)*100/peak }}%"><span>{{ n if n is not none else '—' }}</span></i>{% endfor %}</div>
+<div class="axis">{{ trend[0][0]|datefmt }}<span>{{ trend[-1][0]|datefmt }}</span></div></div>{% endif %}</div>
+<h2>Qualifying stocks</h2>
+{% if passing %}<p>Select a ticker for its full screen. Closest limit shows the smallest scaled margin. Prices reflect the latest ledger update.</p>{% endif %}
 {% if passing %}
 <table class="data sortable">
   <thead>
     <tr>
       <th data-sort="str">Ticker</th>
-      <th data-sort="str">Company</th>
+      <th data-sort="str">Closest limit</th>
       <th data-sort="num" class="num">Price</th>
+      <th data-sort="num" class="num">Since flag</th>
       <th data-sort="num" class="num">Mkt Cap</th>
       <th data-sort="num" class="num">P/S</th>
       <th data-sort="num" class="num">Net Cash</th>
@@ -26,16 +31,17 @@
   <tbody>
     {% for e in passing %}
     <tr>
-      <td class="ticker"><a href="/stock/{{ e.ticker }}">{{ e.ticker }}</a></td>
-      <td>{{ e.company_name }}</td>
-      <td class="num" data-v="{{ e.current_price or '' }}">{{ e.current_price | price }}</td>
-      <td class="num" data-v="{{ e.cur_mcap or '' }}">{{ e.cur_mcap | money }}</td>
-      <td class="num" data-v="{{ e.cur_ps or '' }}">{{ e.cur_ps | x }}</td>
-      <td class="num" data-v="{{ e.cur_net_cash or '' }}">{{ e.cur_net_cash | money }}</td>
-      <td class="num pos" data-v="{{ e.cur_rev_growth or '' }}">{{ e.cur_rev_growth | pct }}</td>
-      <td class="num {{ 'pos' if (e.cur_ret_6m or 0) >= 0 else 'neg' }}" data-v="{{ e.cur_ret_6m or '' }}">{{ e.cur_ret_6m | pct }}</td>
-      <td class="num {{ 'pos' if (e.cur_ret_3m or 0) >= 0 else 'neg' }}" data-v="{{ e.cur_ret_3m or '' }}">{{ e.cur_ret_3m | pct }}</td>
-      <td class="num" data-v="{{ e.cur_max_monthly or '' }}">{{ e.cur_max_monthly | pct }}</td>
+      <td class="ticker"><a href="/stock/{{ e.ticker }}">{{ e.ticker }}</a><sub>{{ e.company_name or '' }}</sub></td>
+      <td>{% if e.nearest %}<a class="limit" href="/stock/{{ e.ticker }}">{{ e.nearest }} · {{ e.margins[e.nearest]|distance }}</a>{% else %}—{% endif %}</td>
+      <td class="num" data-v="{{ e.current_price if e.current_price is not none else '' }}">{{ e.current_price | price }}</td>
+      <td class="num {{ 'pos' if (e.pct_since_flag or 0) >= 0 else 'neg' }}" data-v="{{ e.pct_since_flag }}">{{ e.pct_since_flag|pct }}</td>
+      <td class="num" data-v="{{ e.cur_mcap if e.cur_mcap is not none else '' }}">{{ e.cur_mcap | money }}</td>
+      <td class="num" data-v="{{ e.cur_ps if e.cur_ps is not none else '' }}">{{ e.cur_ps | x }}</td>
+      <td class="num" data-v="{{ e.cur_net_cash if e.cur_net_cash is not none else '' }}">{{ e.cur_net_cash | money }}</td>
+      <td class="num pos" data-v="{{ e.cur_rev_growth if e.cur_rev_growth is not none else '' }}">{{ e.cur_rev_growth | pct }}</td>
+      <td class="num {{ 'pos' if (e.cur_ret_6m or 0) >= 0 else 'neg' }}" data-v="{{ e.cur_ret_6m if e.cur_ret_6m is not none else '' }}">{{ e.cur_ret_6m | pct }}</td>
+      <td class="num {{ 'pos' if (e.cur_ret_3m or 0) >= 0 else 'neg' }}" data-v="{{ e.cur_ret_3m if e.cur_ret_3m is not none else '' }}">{{ e.cur_ret_3m | pct }}</td>
+      <td class="num" data-v="{{ e.cur_max_monthly if e.cur_max_monthly is not none else '' }}">{{ e.cur_max_monthly | pct }}</td>
       <td class="num" data-v="{{ e.days_flagged if e.days_flagged is not none else '' }}">
         {% if e.days_flagged is not none %}{{ e.days_flagged }}d ago{% else %}-{% endif %}
       </td>
@@ -44,8 +50,7 @@
   </tbody>
 </table>
 {% else %}
-<p class="empty">No stocks are currently passing, or the ledger has not
-been seeded yet.</p>
+<p class="empty">{{ 'No stocks passed the latest screen.' if latest_run else 'Pass list awaiting data.' }}</p>
 {% endif %}
 
 {% if portfolio %}
@@ -87,7 +92,7 @@ fractional shares, no commissions. Not real money, not a recommendation.</p>
   <thead>
     <tr>
       <th data-sort="str">Ticker</th>
-      <th data-sort="str">Company</th>
+      <th data-sort="str">Closest limit</th>
       <th data-sort="num" class="num">Shares</th>
       <th data-sort="num" class="num">Avg Cost</th>
       <th data-sort="num" class="num">Price</th>
@@ -104,10 +109,10 @@ fractional shares, no commissions. Not real money, not a recommendation.</p>
       <td>{{ p.company_name or "" }}</td>
       <td class="num" data-v="{{ p.shares }}">{{ p.shares | shares }}</td>
       <td class="num" data-v="{{ p.avg_cost }}">{{ p.avg_cost | price }}</td>
-      <td class="num" data-v="{{ p.current_price or '' }}">{{ p.current_price | price }}</td>
+      <td class="num" data-v="{{ p.current_price if p.current_price is not none else '' }}">{{ p.current_price | price }}</td>
       <td class="num" data-v="{{ p.market_value }}">{{ p.market_value | money2 }}</td>
       <td class="num {{ 'pos' if p.unrealized_pnl >= 0 else 'neg' }}" data-v="{{ p.unrealized_pnl }}">{{ p.unrealized_pnl | money2 }}</td>
-      <td class="num {{ 'pos' if (p.unrealized_pct or 0) >= 0 else 'neg' }}" data-v="{{ p.unrealized_pct or '' }}">{{ p.unrealized_pct | pct }}</td>
+      <td class="num {{ 'pos' if (p.unrealized_pct or 0) >= 0 else 'neg' }}" data-v="{{ p.unrealized_pct if p.unrealized_pct is not none else '' }}">{{ p.unrealized_pct | pct }}</td>
       <td class="num" data-v="{{ p.first_bought_date }}">{{ p.first_bought_date | datefmt }}</td>
     </tr>
     {% endfor %}

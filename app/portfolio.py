@@ -39,7 +39,6 @@ books never read or write each other's tables.
 """
 
 import json
-import math
 from collections import namedtuple
 from datetime import date
 
@@ -70,18 +69,6 @@ Book = namedtuple(
 def _iso_week(iso_date):
     y, w, _ = date.fromisoformat(iso_date[:10]).isocalendar()
     return f"{y}-W{w:02d}"
-
-
-def _usable_price(price):
-    """A recorded price trades can use: finite and positive.
-
-    Ingestion stores non-finite metrics as gaps (None), but a legacy or
-    hand-edited row can still carry NaN/inf. NaN slips past every
-    ``price <= 0`` guard (all NaN comparisons are False) and would poison
-    cash/shares; inf records a zero-share buy that crashes the replay
-    dividing cost basis by shares. Treat both as no recorded price.
-    """
-    return price is not None and math.isfinite(price) and price > 0
 
 
 def _exit_confirm_days():
@@ -236,7 +223,7 @@ def simulate(evals_by_date, outcome_of, entry_reason, exit_reason,
 
     def buy(trade_date, ticker, target, action, reason, price):
         nonlocal cash
-        if not _usable_price(price):
+        if price is None or price <= 0:
             record(trade_date, ticker, action, reason, None, 0.0, 0.0,
                    note="skipped: no recorded price that day")
             return False
@@ -271,7 +258,7 @@ def simulate(evals_by_date, outcome_of, entry_reason, exit_reason,
     for run_date in run_dates:
         evals = evals_by_date[run_date]
         for ticker, ev in evals.items():
-            if _usable_price(ev["price"]):
+            if ev["price"] is not None:
                 last_price[ticker] = ev["price"]
         passing = {t for t, ev in evals.items()
                    if outcome_of(ev) == "pass"}
@@ -300,10 +287,10 @@ def simulate(evals_by_date, outcome_of, entry_reason, exit_reason,
                 continue
             price = (evals.get(ticker) or {}).get("price")
             note = None
-            if not _usable_price(price):
+            if price is None or price <= 0:
                 price = last_price.get(ticker)
                 note = "exit-day price unavailable; sold at last known price"
-            if not _usable_price(price):
+            if price is None or price <= 0:
                 record(run_date, ticker, "sell", exit_reason, None,
                        0.0, 0.0,
                        note="exit confirmed but no price on record; "
@@ -321,7 +308,7 @@ def simulate(evals_by_date, outcome_of, entry_reason, exit_reason,
         #    re-entries, and retries after a skipped buy).
         for ticker in sorted(passing - set(positions)):
             price = (evals.get(ticker) or {}).get("price")
-            if not _usable_price(price):
+            if price is None:
                 price = last_price.get(ticker)
             buy(run_date, ticker, initial_buy,
                 "buy", entry_reason, price)
@@ -336,7 +323,7 @@ def simulate(evals_by_date, outcome_of, entry_reason, exit_reason,
             if positions[ticker]["last_dca_week"] == week:
                 continue
             price = (evals.get(ticker) or {}).get("price")
-            if not _usable_price(price):
+            if price is None:
                 price = last_price.get(ticker)
             buy(run_date, ticker, weekly_dca,
                 "add", "weekly_dca", price)

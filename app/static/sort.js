@@ -1,29 +1,19 @@
-// Minimal client-side table sorting: click (or Enter/Space on) a sortable
-// header to sort. Uses data-v attributes for numeric sort keys when present.
+// Minimal client-side table sorting: click a sortable header to sort.
+// Uses data-v attributes for numeric sort keys when present.
 document.querySelectorAll("table.sortable").forEach(function (table) {
   var headers = table.querySelectorAll("th[data-sort]");
-  headers.forEach(function (th) {
-    // Headers are click targets, so make them keyboard targets too and
-    // expose the current direction to assistive tech via aria-sort.
-    th.tabIndex = 0;
-    function sort() {
+  headers.forEach(function (th, colIdx) {
+    th.addEventListener("click", function () {
+      colIdx = th.cellIndex;
       var type = th.getAttribute("data-sort");
       var asc = th.dataset.dir !== "asc";
-      headers.forEach(function (h) {
-        delete h.dataset.dir;
-        h.removeAttribute("aria-sort");
-      });
+      headers.forEach(function (h) { delete h.dataset.dir; h.removeAttribute("aria-sort"); });
       th.dataset.dir = asc ? "asc" : "desc";
       th.setAttribute("aria-sort", asc ? "ascending" : "descending");
       var tbody = table.querySelector("tbody");
-      if (!tbody) return;
-      // cellIndex is the real column: the index among sortable headers
-      // would sort the wrong column if a non-sortable header were mixed in.
-      var colIdx = th.cellIndex;
       var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
       rows.sort(function (a, b) {
         var ca = a.children[colIdx], cb = b.children[colIdx];
-        if (!ca || !cb) return 0;
         var va = ca.getAttribute("data-v"), vb = cb.getAttribute("data-v");
         var result;
         if (type === "num") {
@@ -40,13 +30,94 @@ document.querySelectorAll("table.sortable").forEach(function (table) {
         return asc ? result : -result;
       });
       rows.forEach(function (r) { tbody.appendChild(r); });
-    }
-    th.addEventListener("click", sort);
-    th.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();  // Space would otherwise scroll the page
-        sort();
-      }
     });
   });
 });
+
+for (const th of document.querySelectorAll('th[data-sort]')) {
+  th.tabIndex = 0;
+  th.onkeydown = event => {
+    if (['Enter',' '].includes(event.key)) {
+      event.preventDefault();
+      th.click();
+    }
+  };
+}
+
+document.querySelectorAll('table.data').forEach((table, index) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'scroll';
+  wrap.tabIndex = 0;
+  table.before(wrap);
+  wrap.append(table);
+  const body = table.tBodies[0];
+  if (!body.rows.length) return;
+  const tools = document.createElement('div');
+  tools.className = 'tools';
+  tools.innerHTML = '<input type="search" placeholder="Filter rows…" aria-label="Filter table"><output></output><button>Export CSV</button>';
+  wrap.before(tools);
+  const [search, count, save] = tools.children;
+  const rows = Array.from(body.rows);
+  let compare;
+  let comparing = false;
+  function update() {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0, selected = 0;
+    for (const row of rows) {
+      const checked = row.querySelector('input:checked');
+      if (checked) selected++;
+      row.hidden = comparing ? !checked : !row.textContent.toLowerCase().includes(query);
+      if (!row.hidden) shown++;
+    }
+    count.textContent = shown ? shown + ' of ' + rows.length : 'No matches';
+    save.disabled = !shown;
+    if (compare) {
+      compare.disabled = !comparing && selected < 2;
+      compare.textContent = comparing ? 'Show all' : 'Compare (' + selected + ')';
+      compare.setAttribute('aria-pressed', comparing);
+    }
+  }
+  if (rows.length > 1 && rows[0].cells[0].classList.contains('ticker')) {
+    compare = document.createElement('button');
+    tools.insertBefore(compare, save);
+    for (const row of rows) {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.setAttribute('aria-label','Compare ' + row.cells[0].textContent.trim());
+      box.onchange = update;
+      row.cells[0].prepend(box);
+    }
+    compare.onclick = () => {
+      comparing = !comparing;
+      search.value = '';
+      search.disabled = comparing;
+      update();
+    };
+  }
+  search.oninput = update;
+  update();
+  save.onclick = () => {
+    const csv = Array.from(table.rows).filter(r => !r.hidden).map(row =>
+      Array.from(row.cells).map(cell => {
+        let value = cell.innerText.trim().replace(/\s+/g, ' ');
+        if (/^[=+@-]/.test(value) && !/^[+-][\d.,%$]+$/.test(value)) value = "'" + value;
+        return '"' + value.replaceAll('"','""') + '"';
+      }).join(',')
+    ).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+    link.download = (location.pathname.slice(1).replaceAll('/','-') || 'passes') + '-' + (index+1) + '.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  };
+});
+function loading(active) {
+  document.documentElement.classList.toggle('busy', active);
+  document.querySelector('#loading').textContent = active ? 'Loading…' : '';
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (link && !link.download && !link.hash && !event.ctrlKey && !event.metaKey &&
+      !event.shiftKey && !event.altKey && event.button === 0) loading(true);
+});
+window.addEventListener('pageshow', () => loading(false));

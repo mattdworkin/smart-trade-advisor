@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Research · {{ product_name }}{% endblock %}
+{% block content %}
+<small>Paper research / Read only</small><h1>Research</h1>
+<p>Inspect the latest 20 operations. <a href="/api/research/spec">Strategy specification ↗</a> · <a href="/api/operations">Operations JSON ↗</a></p>
+<h2>Operation history</h2>
+{% if jobs %}
+<table class="data sortable"><thead><tr><th data-sort="str">Operation</th><th data-sort="str">Status</th><th data-sort="str">Updated</th><th>Record</th></tr></thead><tbody>
+{% for j in jobs %}<tr><td>{{ j.kind }}</td><td>{{ j.status }}</td><td>{{ j.updated_at }}</td><td><a href="/api/operations/{{ j.id }}">View JSON ↗</a></td></tr>{% endfor %}
+</tbody></table>
+{% elif not request.state.failed %}<p class="empty">No research jobs recorded. Completed paper runs will appear here.</p>{% endif %}
+{% endblock %}
